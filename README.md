@@ -39,7 +39,7 @@ Five rounds make a session. Later rounds are subtler and break more at once.
 
 **Colour only means closeness.** Green is inside the range, yellow is close, salmon is far. The rest of the interface is black and white so nothing competes with the piece you're judging.
 
-**A fox for the T.** The T in the logo is drawn from the wordmark's own T, with a fox head looking up and a tail, so it follows the weight and width the letters are set at. The tail flicks after every round, the T spins at 90 or more, and at 100 a big T rises from the bottom and lifts its crossbar like a barbell.
+**Small rewards.** Score 90 or more and the wordmark does a quick stretch; score 100 and Gym jumps too. Each round sits on a little deck of cards: on Next, the old card drops away and the next one comes forward.
 
 **Real screens, in Material 3 Expressive style.** 142 rounds: 130 interface screens across checklists, onboarding, home, health charts, chat, social, lists, bottom sheets, dialogs, search, settings, shopping, travel, media, finance, calendar, forms, and everyday apps like recipes, reading and weather, plus 12 posters. Every screen tests one role from the Material 3 type scale, such as body medium or label large, and that role is the answer.
 

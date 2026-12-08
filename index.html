@@ -39,29 +39,20 @@ button, input { font: inherit; color: inherit; font-variation-settings: inherit;
 .mark { font-size: 24px; line-height: 1; margin: 0; display: inline-flex; color: #b64a17; white-space: nowrap; letter-spacing: calc(var(--lt, -.02) * 1em); }
 .mark .w1 { font-variation-settings: "opsz" 144, "wdth" var(--ld, 100), "wght" var(--lw, 900); }
 .mark .w2 { font-variation-settings: "opsz" 144, "wdth" var(--ld, 100), "wght" var(--lw2, 680); }
-/* The fox is the T, built from the wordmark's own Black-weight T: a head looking up and a tail.
-   Every scored round the tail flicks; 90 or more and the T spins; at 100 a big T rises and lifts its crossbar like a barbell. */
-.foxT { display: inline-block; position: relative; width: .631em; height: .711em; margin-right: .005em; flex: none; }
-#foxParty .foxT { display: block; width: 100% !important; height: auto; }
-#foxParty .foxT svg { position: static; }
-.foxT svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; overflow: visible; display: block; transform-origin: 50% 64%; }
-.fox-t path { transform-box: view-box; }
-.fox-t .ft-tail { transform-origin: var(--tx, 800px) 2130px; }
-.fox-t .ft-eye { fill: var(--bench); }
-#intro .fox-t .ft-eye { fill: #fbe7d6; }
-.fox-t.flick .ft-tail { animation: fttail .7s ease-in-out; }
-@keyframes fttail { 30% { transform: rotate(-14deg); } 65% { transform: rotate(8deg); } }
-.foxT.spin svg { animation: foxspin 1.1s cubic-bezier(.45, 0, .25, 1); }
-@keyframes foxspin { 0% { transform: none; } 35% { transform: translateY(-30%) rotate(160deg); } 70% { transform: translateY(-8%) rotate(330deg); } 100% { transform: rotate(360deg); } }
-#foxParty { position: fixed; left: 50%; bottom: 0; width: min(170px, 40vw); z-index: 60; pointer-events: none; transform: translate(-50%, 115%); color: #b64a17; }
-#foxParty svg { display: block; width: 100%; height: auto; overflow: visible; }
-#foxParty .fox-t .ft-eye { fill: #fff; }
-#foxParty.on { animation: foxrise 3.6s cubic-bezier(.3, 1.25, .5, 1) both; }
-#foxParty.on .ft-bar { animation: ftlift 2.4s ease-in-out .55s both; }
-#foxParty.on .ft-tail { animation: fttail .7s ease-in-out .6s 3; }
-@keyframes foxrise { 0% { transform: translate(-50%, 115%); } 18%, 84% { transform: translate(-50%, 4%); } 100% { transform: translate(-50%, 115%); } }
-@keyframes ftlift { 0% { transform: none; } 18% { transform: translateY(-1040px); } 32% { transform: translateY(-940px); } 46% { transform: translateY(-1040px); } 60% { transform: translateY(-940px); } 74% { transform: translateY(-1040px); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .foxT.spin svg, .fox-t.flick .ft-tail, #foxParty.on .ft-bar, #foxParty.on .ft-tail { animation: none; } #foxParty.on { animation: foxfade 2.6s both; } @keyframes foxfade { 0%, 100% { opacity: 0; transform: translate(-50%, 4%); } 15%, 85% { opacity: 1; transform: translate(-50%, 4%); } } }
+/* A deck of cards behind the specimen: the next rounds peek out above it. On a new round the old card drops down, shrinks and fades, and the next one comes forward. */
+.pile { display: flex; flex-direction: column; min-width: 0; }
+/* On phones the main card runs edge to edge. */
+@media (max-width: 760px) { .pile { margin: 0 -16px; } .pile > .stage { border-radius: 28px 28px 0 0; } }
+.peek { flex: none; height: 10px; border-radius: 20px 20px 0 0; margin: 0 auto; transition: background-color .4s ease; }
+.peek.p2 { width: 84%; background: var(--d2, #e4e4e4); }
+.peek.p1 { width: 92%; background: var(--d1, #ebebeb); }
+.cardghost { position: fixed; z-index: 30; margin: 0 !important; pointer-events: none; animation: deckout .42s cubic-bezier(.4, 0, .7, .2) forwards; transform-origin: 50% 100%; }
+@keyframes deckout { to { transform: translateY(70px) scale(.86); opacity: 0; } }
+.stage.enter { animation: deckin .5s cubic-bezier(.2, .9, .3, 1) both; transform-origin: 50% 0; }
+@keyframes deckin { from { transform: translateY(-22px) scale(.93); opacity: .4; } }
+#logo.pr .w2 { animation: gymjump .7s cubic-bezier(.3, 1.6, .5, 1) .2s 2; display: inline-block; }
+@keyframes gymjump { 40% { transform: translateY(-.35em); } }
+@media (prefers-reduced-motion: reduce) { .cardghost { display: none; } .stage.enter, #logo.pr .w2 { animation: none; } }
 #intro { position: fixed; inset: 0; z-index: 50; background: #fbe7d6; color: #b64a17; display: grid; place-items: center; cursor: pointer; }
 #intro .mark { font-size: clamp(44px, 13vw, 150px); }
 #intro { transition: opacity .7s ease; }
@@ -79,7 +70,7 @@ button, input { font: inherit; color: inherit; font-variation-settings: inherit;
 .banner { background: #fff3c2; border-left: 4px solid var(--trade); border-radius: 8px; padding: 10px 14px; }
 .banner[hidden] { display: none; }
 
-main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .6fr); gap: 40px; align-items: start; --avail: min(460px, calc(100vh - 190px)); }
+main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .6fr); gap: 40px; align-items: start; --avail: min(460px, calc(100vh - 210px)); }
 @media (max-width: 760px) {
   main { grid-template-columns: minmax(0, 1fr); gap: 10px; --avail: calc(100vh - 412px); }
   .stage { padding: 44px 12px 14px; border-radius: 20px; height: calc(max(250px, var(--avail)) + 58px); }
@@ -814,6 +805,7 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 .axes.stepping .axrow { opacity: .3; }
 .axes.stepping .axrow.on { opacity: 1; }
 .stage-top .eyebrow.mk { background: var(--hl); padding: 3px 8px; border-radius: 4px; }
+.stage-top .eyebrow:empty { display: none; }
 .why { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); }
 .why p { margin: 0; max-width: 48ch; }
 
@@ -865,14 +857,14 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
   #result > :nth-child(2) { animation-delay: .06s; } #result > :nth-child(3) { animation-delay: .12s; } #result > :nth-child(n+4) { animation-delay: .18s; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
+@media (max-width: 760px) { main > .rail, .wrap .rail { margin: -24px -16px 0 !important; padding-left: 16px !important; padding-right: 16px !important; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 24px -12px rgba(0,0,0,.25); } }
 </style>
 </head>
 <body>
-<div id="foxParty" aria-hidden="true"><span class="foxT big"></span></div>
-<div id="intro"><div id="introWrap"><div class="mark" aria-hidden="true"><span class="w1"><span class="foxT"></span>ype</span><span class="w2">Gym</span></div></div></div>
+<div id="intro"><div id="introWrap"><div class="mark" aria-hidden="true"><span class="w1">Type</span><span class="w2">Gym</span></div></div></div>
 <div class="wrap">
   <div class="bar">
-    <h1 class="mark" id="logo" aria-label="Type Gym"><span class="w1"><span class="foxT"></span>ype</span><span class="w2">Gym</span></h1>
+    <h1 class="mark" id="logo" aria-label="Type Gym"><span class="w1">Type</span><span class="w2">Gym</span></h1>
 <div class="seg" id="seg" hidden role="group" aria-label="Which setting to show">
       <button type="button" id="segYou" aria-pressed="false">Yours</button>
       <button type="button" id="segDes" aria-pressed="true">Designer's</button>
@@ -883,12 +875,13 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
   <div class="banner" id="fontBanner" hidden>The font did not load. Reload to try again.</div>
 
   <main>
+    <div class="pile"><div class="peek p2" aria-hidden="true"></div><div class="peek p1" aria-hidden="true"></div>
     <section class="stage" id="stage" aria-label="Specimen">
       <div class="stage-top">
         <span class="eyebrow" id="ctxLabel"></span>
       </div>
       <div class="specimen" id="specimen"></div>
-    </section>
+    </section></div>
 
     <section class="rail" aria-label="Round">
       <div id="play" style="display:flex;flex-direction:column;gap:18px">
@@ -1448,7 +1441,7 @@ const E = (cat, role, hue, render, o = {}) => {
   const cls = `${r}${emph ? " e" : ""}${caps ? " caps" : ""} t`;
   const t = (txt, tag, extra) => `<${tag || "span"} class="${cls} ${extra || ""}">${txt}</${tag || "span"}>`;
   uiJobs.push({ id: `m${n}`, cat, kind: "text", ctx: "UI", caps, hue, title: o.brief || BRIEF[r], controls, spec,
-    target: FULL({ size, lh, wght, ls: caps ? .05 : 0 }), html: dk => render(t, !!dk, hue) });
+    target: FULL({ size, lh, wght, ls: caps ? .05 : 0 }), html: function (dk) { return render(t, !!dk, this.hue); } });
 };
 /* Checklists and tasks */
 E("Checklists", "bl", 265, (t, dk, h) => scr(h, dk, `<div class="bar"><span class="ib">${ic("menu")}</span><span class="tl f1" style="text-align:left">Weekend</span><span class="ib">${ic("more")}</span></div>
@@ -1868,7 +1861,24 @@ function breakAxis(k, t, push) {
   return snap(k, s.log ? t * Math.pow(2, dir * d) : t + dir * d);
 }
 
+const DECK = [["#6f7cf6", 234], ["#f3aebd", 348], ["#f9df4a", 51], ["#f2903a", 28], ["#ea573b", 10], ["#2f45e6", 232]];
+function deckSwap() {
+  const st = $("stage");
+  if (!reduce && $("specimen").children.length) {
+    const r = st.getBoundingClientRect(), g = st.cloneNode(true);
+    g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+    g.classList.add("cardghost"); Object.assign(g.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+    document.body.appendChild(g); setTimeout(() => g.remove(), 450);
+    st.classList.remove("enter"); void st.offsetWidth; st.classList.add("enter");
+  }
+  // Flat, bold poster colours. Each screen takes its colour scheme from the tile it sits on; the two cards behind show the next two.
+  if (!S.q) S.q = shuffle(DECK.map((_, i) => i));
+  const nxt = () => { let i; do i = Math.floor(Math.random() * DECK.length); while (i === S.q[S.q.length - 1]); return i; };
+  S.cur = S.q.shift(); S.q.push(nxt());
+  const p = st.parentElement; p.style.setProperty("--d1", DECK[S.q[0]][0]); p.style.setProperty("--d2", DECK[S.q[1]][0]);
+}
 function newRound() {
+  deckSwap();
   S.run++;
   const plan = PLAN[S.round], roomy = $("stage").clientWidth >= 600;
   let pool = JOBS.filter(t => !S.seen[t.id] && (roomy || !t.wide));
@@ -1881,9 +1891,10 @@ function newRound() {
   S.keys.forEach(k => { S.start[k] = S.faults.includes(k) ? breakAxis(k, S.tpl.target[k], plan.push) : S.tpl.target[k]; S.vals[k] = S.start[k]; });
   S.locked = false;
   S.dark = Math.random() < .35; S.note = null; annotate(false); marks(null);
+  if (S.tpl.kind === "text" && S.tpl.hue != null && S.cur != null) S.tpl.hue = DECK[S.cur][1];
   $("specimen").innerHTML = S.tpl.html(S.dark);
   { const ui = S.tpl.kind === "text", h = [...S.tpl.id].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
-    $("stage").classList.toggle("tiled", ui); if (ui) $("stage").style.setProperty("--tile", S.tpl.hue != null ? `hsl(${S.tpl.hue} 58% 80%)` : TILES[h % TILES.length]); }
+    $("stage").classList.toggle("tiled", ui); if (ui) $("stage").style.setProperty("--tile", S.tpl.hue != null && S.cur != null ? DECK[S.cur][0] : TILES[h % TILES.length]); }
   S.prevTpl = S.tpl; $("stage").classList.remove("sum");
   $("ctxLabel").textContent = ""; $("ctxLabel").classList.remove("mk");
   $("roundLabel").textContent = `${S.faults.length} off`;
@@ -1999,11 +2010,17 @@ function marks(k, col) {
 }
 
 // The correction, one control at a time, so each change can be seen on its own.
-// Rewards: the tail flicks every round; the T spins at 90 or more; at 100 a big T rises and lifts its crossbar.
+// Rewards: at 90 or more the wordmark does the intro's stretch; at 100 it stretches and Gym jumps.
 function cheer(score) {
-  { const t = document.querySelector("#logo .fox-t"); t.classList.remove("flick"); void t.getBoundingClientRect(); t.classList.add("flick"); }
-  if (score >= 90) { const f = document.querySelector("#logo .foxT"); f.classList.remove("spin"); void f.offsetWidth; f.classList.add("spin"); }
-  if (score === 100) { const p = $("foxParty"); p.classList.remove("on"); void p.offsetWidth; p.classList.add("on"); }
+  if (score < 90 || reduce) return;
+  const m = $("logo"), t0 = performance.now(), D = 1400;
+  m.classList.toggle("pr", score === 100);
+  (function f(now) {
+    const u = (1 - Math.cos(2 * Math.PI * Math.min(1, (now - t0) / D))) / 2;
+    m.style.setProperty("--lw", 900 - 450 * u); m.style.setProperty("--lw2", 680 + 220 * u);
+    m.style.setProperty("--ld", 100 + 45 * u); m.style.setProperty("--lt", -.02 + .07 * u);
+    if (now - t0 < D) requestAnimationFrame(f); else m.classList.remove("pr");
+  })(t0);
 }
 
 function correct(score) {
@@ -2117,22 +2134,6 @@ $("copy").addEventListener("click", async () => {
 
 
 newRound();
-// The fox T is drawn from the wordmark's own T: stem and crossbar follow the weight and width the letters are set at,
-// with a head (looking up) and a tail attached to the stem.
-function drawFox(span, wt = 900, wd = 100) {
-  const k = (wt - 400) / 500, stemW = 190 + 161 * k, barH = 158 + 113 * k, adv = 1292 * (1 + (wd - 100) * .006);
-  const cx = adv / 2, sl = cx - stemW / 2, sr = cx + stemW / 2, sx = .55 + .45 * stemW / 351;
-  if (!span.classList.contains("big")) span.style.width = (adv / 2048) + "em";
-  let svg = span.querySelector("svg");
-  if (!svg) { span.innerHTML = `<svg class="fox-t" fill="currentColor" aria-hidden="true"><path class="ft-tail"/><path class="ft-stem"/><g class="ft-headg"><path class="ft-head" d="M471 271 V40 C464 -170 492 -320 560 -420 C536 -520 530 -640 548 -770 C622 -700 676 -610 716 -508 C820 -562 950 -640 1080 -730 C1028 -588 958 -448 902 -330 C866 -250 828 -130 821 40 V271 Z"/><path class="ft-eye" d="M742 -470 C786 -514 850 -530 900 -512 C860 -474 800 -456 742 -470 Z"/></g><path class="ft-bar"/></svg>`; svg = span.querySelector("svg"); }
-  svg.setAttribute("viewBox", `0 -800 ${adv.toFixed(1)} 2256`);
-  svg.querySelector(".ft-stem").setAttribute("d", `M${sl} 0 H${sr} V1456 H${sl} Z`);
-  svg.querySelector(".ft-bar").setAttribute("d", `M37 0 H${adv - 37} V${barH} H37 Z`);
-  svg.querySelector(".ft-headg").setAttribute("transform", `translate(${cx} 0) scale(${sx} 1) translate(-646 0)`);
-  svg.querySelector(".ft-tail").setAttribute("d", `M${sr - 26} 1456 C${sr + 194 * sx} 1446 ${sr + 364 * sx} 1330 ${sr + 434 * sx} 1080 C${sr + 354 * sx} 1160 ${sr + 244 * sx} 1196 ${sr + 114 * sx} 1196 L${sr - 26} 1196 Z`);
-  svg.style.setProperty("--tx", (sr - 26) + "px");
-}
-document.querySelectorAll(".foxT").forEach(s => drawFox(s));
 
 (function intro() {
   const el = $("intro"), m = el.querySelector(".mark");
@@ -2150,7 +2151,6 @@ document.querySelectorAll(".foxT").forEach(s => drawFox(s));
     const u = (1 - Math.cos(2 * Math.PI * Math.min(1, Math.max(0, (t - WAIT) / STRETCH)))) / 2;
     m.style.setProperty("--lw", 900 - 450 * u); m.style.setProperty("--lw2", 680 + 220 * u);
     m.style.setProperty("--ld", 100 + 45 * u); m.style.setProperty("--lt", -.02 + .07 * u);
-    drawFox(m.querySelector(".foxT"), 900 - 450 * u, 100 + 45 * u);
     requestAnimationFrame(f);
   })(t0);
 })();
