@@ -36,24 +36,27 @@ button, input { font: inherit; color: inherit; font-variation-settings: inherit;
 
 .wrap { max-width: 1160px; margin: 0 auto; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px; }
-.mark { font-size: 24px; line-height: 1; margin: 0; display: inline-flex; color: #b64a17; white-space: nowrap; letter-spacing: calc(var(--lt, -.02) * 1em); }
-.mark .w1 { font-variation-settings: "opsz" 144, "wdth" var(--ld, 100), "wght" var(--lw, 900); }
-.mark .w2 { font-variation-settings: "opsz" 144, "wdth" var(--ld, 100), "wght" var(--lw2, 680); }
+.mark { font-size: 24px; line-height: 1; margin: 0; display: inline-flex; color: #111; white-space: nowrap; letter-spacing: calc(var(--lt, .01) * 1em); }
+.mark .w1 { font-variation-settings: "opsz" var(--lo, 22), "wdth" var(--ld, 100), "wght" var(--lw, 640); }
+.mark .w2 { font-variation-settings: "opsz" var(--lo, 22), "wdth" var(--ld, 100), "wght" var(--lw2, 440); }
 /* A deck of cards behind the specimen: the next rounds peek out above it. On a new round the old card drops down, shrinks and fades, and the next one comes forward. */
 .pile { display: flex; flex-direction: column; min-width: 0; }
+.pile > .stage { box-shadow: 0 -2px 3px rgba(0,0,0,.06); }
 /* On phones the main card runs edge to edge. */
 @media (max-width: 760px) { .pile { margin: 0 -16px; } .pile > .stage { border-radius: 28px 28px 0 0; } }
-.peek { flex: none; height: 10px; border-radius: 20px 20px 0 0; margin: 0 auto; transition: background-color .4s ease; }
-.peek.p2 { width: 84%; background: var(--d2, #e4e4e4); }
-.peek.p1 { width: 92%; background: var(--d1, #ebebeb); }
-.cardghost { position: fixed; z-index: 30; margin: 0 !important; pointer-events: none; animation: deckout .42s cubic-bezier(.4, 0, .7, .2) forwards; transform-origin: 50% 100%; }
-@keyframes deckout { to { transform: translateY(70px) scale(.86); opacity: 0; } }
-.stage.enter { animation: deckin .5s cubic-bezier(.2, .9, .3, 1) both; transform-origin: 50% 0; }
-@keyframes deckin { from { transform: translateY(-22px) scale(.93); opacity: .4; } }
+.peek { flex: none; height: 44px; border-radius: 26px; margin: 0 auto -30px; box-shadow: 0 -1px 2px rgba(0,0,0,.05); transition: background-color .4s ease; }
+.peek.p2 { width: 88%; background: var(--d2, #e4e4e4); }
+.peek.p1 { width: 95%; background: var(--d1, #ebebeb); }
+.stage { overflow: hidden; }
+.cardghost { position: absolute !important; z-index: 1; margin: 0 !important; pointer-events: none; animation: deckout .28s cubic-bezier(.4, 0, 1, 1) forwards; transform-origin: 50% 0; box-sizing: border-box; }
+@keyframes deckout { to { transform: translateY(48px) scale(.86); opacity: 0; } }
+.specimen { position: relative; z-index: 2; }
+.specimen.enter { animation: deckin .4s cubic-bezier(.2, .8, .2, 1) .16s both; transform-origin: 50% 0; }
+@keyframes deckin { from { transform: translateY(-16px) scale(.96); opacity: 0; } }
 #logo.pr .w2 { animation: gymjump .7s cubic-bezier(.3, 1.6, .5, 1) .2s 2; display: inline-block; }
 @keyframes gymjump { 40% { transform: translateY(-.35em); } }
-@media (prefers-reduced-motion: reduce) { .cardghost { display: none; } .stage.enter, #logo.pr .w2 { animation: none; } }
-#intro { position: fixed; inset: 0; z-index: 50; background: #fbe7d6; color: #b64a17; display: grid; place-items: center; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .cardghost { display: none; } .specimen.enter, #logo.pr .w2 { animation: none; } }
+#intro { position: fixed; inset: 0; z-index: 50; background: #ebebeb; color: #111; display: grid; place-items: center; cursor: pointer; }
 #intro .mark { font-size: clamp(44px, 13vw, 150px); }
 #intro { transition: opacity .7s ease; }
 #intro.out { opacity: 0; pointer-events: none; }
@@ -72,7 +75,7 @@ button, input { font: inherit; color: inherit; font-variation-settings: inherit;
 
 main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .6fr); gap: 40px; align-items: start; --avail: min(460px, calc(100vh - 210px)); }
 @media (max-width: 760px) {
-  main { grid-template-columns: minmax(0, 1fr); gap: 10px; --avail: calc(100vh - 412px); }
+  main { grid-template-columns: minmax(0, 1fr); gap: 10px; --avail: calc(100vh - 476px); }
   .stage { padding: 44px 12px 14px; border-radius: 20px; height: calc(max(250px, var(--avail)) + 58px); }
   .rail.playing { position: sticky; bottom: 0; z-index: 5; background: var(--bench); padding: 10px 0 8px; }
   .rail.playing .controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 22px; }
@@ -87,7 +90,7 @@ main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .6f
 #marks .ar { stroke: var(--mk); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 #marks .ar.in { stroke: #fff; }
 #marks.dk .blk { mix-blend-mode: normal; opacity: .85; }
-.stage-top { position: absolute; top: 8px; left: 10px; right: 10px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
+.stage-top { position: absolute; top: 12px; left: 16px; right: 16px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
 .stage-top > * { pointer-events: auto; }
 .stage-top .eyebrow { color: var(--ink); }
 .seg { display: inline-flex; background: #f1f1f1; border-radius: 999px; padding: 3px; gap: 2px; margin-left: auto; }
@@ -804,7 +807,7 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 .axrow .val { background: var(--hl); padding: 1px 8px; border-radius: 4px; font-variant-numeric: tabular-nums; }
 .axes.stepping .axrow { opacity: .3; }
 .axes.stepping .axrow.on { opacity: 1; }
-.stage-top .eyebrow.mk { background: var(--hl); padding: 3px 8px; border-radius: 4px; }
+.stage-top .eyebrow.mk { background: var(--hl); padding: 6px 12px; border-radius: 999px; letter-spacing: .06em; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .stage-top .eyebrow:empty { display: none; }
 .why { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); }
 .why p { margin: 0; max-width: 48ch; }
@@ -823,7 +826,7 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 .sheet.score { padding: 0; background: var(--ink); }
 .sheet.score .card { width: 100%; height: 100%; border-radius: 0; justify-content: center; }
 @media (max-width: 760px) { .deck { --deckh: 420px; } }
-.t.ring { outline: 3px solid var(--hl); outline-offset: 5px; border-radius: 6px; }
+.t.ring { text-decoration: underline; text-decoration-color: var(--hl); text-decoration-thickness: 3px; text-underline-offset: 4px; }
 .note { position: absolute; top: 9px; left: 16px; z-index: 4; display: flex; align-items: flex-start; gap: 4px; font-family: "Caveat", "Segoe Print", cursive; font-size: 1.75rem; line-height: 1; color: #a92c1c; white-space: nowrap; transform: rotate(-3deg); transform-origin: left center; pointer-events: none; }
 .note svg { width: 24px; height: 24px; flex: none; margin-top: 4px; }
 @media (max-width: 480px) {
@@ -844,11 +847,11 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 .pr { position: absolute; top: 22px; right: 22px; background: var(--bench); color: var(--ink); padding: 6px 12px; border-radius: 999px; font-size: .875rem; letter-spacing: .04em; text-transform: uppercase; font-variation-settings: "opsz" 14, "wght" 800; }
 .stats { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .stats b { color: var(--ink); font-variation-settings: "opsz" 14, "wght" 800; }
-@media (max-width: 480px) { main { --avail: calc(100vh - 426px); } .rail.playing .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { main { --avail: calc(100vh - 490px); } .rail.playing .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @supports (height: 100dvh) {
   main { --avail: min(460px, calc(100dvh - 190px)); }
-  @media (max-width: 760px) { main { --avail: calc(100dvh - 412px); } }
-  @media (max-width: 480px) { main { --avail: calc(100dvh - 426px); } }
+  @media (max-width: 760px) { main { --avail: calc(100dvh - 476px); } }
+  @media (max-width: 480px) { main { --avail: calc(100dvh - 490px); } }
 }
 @media (prefers-reduced-motion: no-preference) {
   .pip { transition: background .3s; }
@@ -858,6 +861,69 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
 @media (max-width: 760px) { main > .rail, .wrap .rail { margin: -24px -16px 0 !important; padding-left: 16px !important; padding-right: 16px !important; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 24px -12px rgba(0,0,0,.25); } }
+/* Spacing on an 8px grid. The coloured card hugs its screen (40px top for the label, 16px sides, 24px bottom),
+   with 24px of air above the deck and below the card. */
+.wrap { gap: 24px; }
+.stage, .pile > .stage { padding: 40px 16px 24px !important; height: auto !important; min-height: 240px; }
+.stage-top { top: 8px !important; left: 16px !important; right: 16px !important; }
+.stage-top .eyebrow.mk { padding: 8px 16px !important; line-height: 1; }
+.m3 { padding: 16px; gap: 16px; }
+.m3 .nav, .m3 .bsheet { margin: 0 -16px -16px; }
+.m3 .bsheet { padding: 8px 16px 16px; }
+.m3.over > .bg { padding: 16px; }
+.m3 .dlg { left: 16px; right: 16px; }
+@media (max-width: 760px) {
+  main { gap: 0 !important; }
+  .wrap { padding-top: 16px; gap: 24px; }
+  main > .rail, .wrap .rail { margin: 0 -16px !important; padding-top: 24px !important; border-radius: 0 !important; box-shadow: none !important; }
+  .stage, .pile > .stage { padding: 40px 16px 24px !important; }
+}
+/* Fitting tall screens: first drop optional parts and tighten, then tighten again. Type is never scaled. */
+.m3.fit1 { gap: 12px; } .m3.fit1 .opt { display: none !important; }
+.m3.fit1 .img.ph, .m3.fit1 .car, .m3.fit1 .map, .m3.fit1 .x-cover { height: 96px !important; }
+.m3.fit1 svg.shape { max-width: 96px; max-height: 96px; }
+.m3.fit1 .fab.lg { width: 56px; height: 56px; border-radius: 18px; }
+.m3.fit1 .bars { height: 64px; } .m3.fit1 .ring { --rs: min(var(--rs, 64px), 120px) !important; }
+.m3.fit2 { gap: 8px; padding: 12px; } .m3.fit2 .nav, .m3.fit2 .bsheet { margin: 0 -12px -12px; }
+.m3.fit2 .img.ph, .m3.fit2 .car, .m3.fit2 .map, .m3.fit2 .x-cover { height: 64px !important; }
+.m3.fit2 svg.shape { max-width: 64px; max-height: 64px; }
+.m3.fit2 .li { padding: 6px 0; } .m3.fit2 .list.sgl .li { padding: 8px 12px; }
+.m3.fit2 .btn.lg { height: 48px; } .m3.fit2 .handle { display: none; }
+.m3.fit2 .ring { --rs: min(var(--rs, 64px), 96px) !important; }
+.m3.scrolls { -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
+#intro .mark { --lo: 144; }
+#logo { font-size: 22px; }
+@media (max-width: 760px) { .wrap { padding-top: 24px !important; } }
+/* Result: score and verdict read as one group, then the property rows, then the actions together. 8px grid. */
+#result { gap: 24px !important; }
+.scorebox { justify-content: flex-start; align-items: center; gap: 16px; padding: 8px 0 0; }
+.verdict { text-align: left; padding: 0; }
+.verdict b { font-size: 1.125rem; line-height: 1.33; }
+.verdict span { margin-top: 0; font-size: .875rem; line-height: 1.43; }
+.axes { gap: 16px; padding: 0; }
+.why:empty { display: none; }
+#critic { gap: 8px !important; }
+#critic[hidden] { display: none !important; }
+#critic .critic-say:empty, #critic [hidden] { display: none !important; }
+#critic:not([hidden]) + #next { margin-top: -16px; }
+#result > .btn + .btn, #summary > .btn + .btn { margin-top: -8px; }
+/* Always centred in the panel. A screen taller than the space starts at the top and runs off the bottom edge, like a phone screen cropped by a frame. */
+.stage, .pile > .stage { height: calc(max(250px, var(--avail)) + 64px) !important; min-height: 0; }
+.specimen { display: flex; flex-direction: column; justify-content: safe center; align-items: center; min-height: 0; flex: 1 1 auto; }
+.specimen > * { flex-shrink: 0; margin-left: auto; margin-right: auto; }
+.m3, .m3.fit1, .m3.fit2 { max-height: none !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }
+.stage { padding-bottom: 0 !important; }
+.specimen { padding-bottom: 24px; box-sizing: border-box; }
+/* Sliders always fill the row: they share the width equally, and a slider left alone on a row stretches across it. */
+@media (max-width: 760px) {
+  .rail.playing .controls { display: flex !important; flex-direction: row !important; flex-wrap: wrap; gap: 16px 24px; }
+  .rail.playing .controls > * { flex: 1 1 140px; min-width: 0; }
+}
+.score::after { content: "/ 100"; font-size: 18px; letter-spacing: 0; margin-left: 8px; color: var(--muted); font-variation-settings: "opsz" 18, "wght" 450; }
+.card .score::after, .sheet .score::after { content: none; }
+.brief .hint { margin-top: 4px; }
+.credit { margin-top: 16px; padding: 16px 0 8px; font-size: .875rem; color: var(--muted); text-align: center; }
+.credit a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -888,6 +954,7 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
         <div class="brief">
           <span class="eyebrow" id="roundLabel"></span>
           <h2 id="briefTitle"></h2>
+          <p class="hint" id="roundHint"></p>
         </div>
         <div class="controls" id="controls"></div>
         <button class="btn" id="lock" type="button">Lock</button>
@@ -912,6 +979,7 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
       </div>
     </section>
   </main>
+  <footer class="credit">Designed and built by <a href="https://riyathomas.com" target="_blank" rel="noopener">Riya Thomas</a></footer>
 </div>
 
 <script>
@@ -942,7 +1010,7 @@ const SPEC = {
   }
 };
 const ROUNDS = 5;
-const PLAN = [ { faults: 1, push: 1 }, { faults: 1, push: .8 }, { faults: 2, push: .7 }, { faults: 2, push: .55 }, { faults: 3, push: .45 } ];
+const PLAN = [ { faults: 1, push: 1.6 }, { faults: 1, push: .8 }, { faults: 2, push: .7 }, { faults: 2, push: .55 }, { faults: 3, push: .45 } ];
 
 
 const esc = t => t;
@@ -1551,7 +1619,7 @@ E("Social", "bm", 330, (t, dk, h) => scr(h, dk, `<div class="row">${av("Marisol"
   <div class="pacts"><span>${ic("heart")}<span class="ll">1.2k</span></span><span>${ic("chat")}<span class="ll">86</span></span><span>${ic("share")}</span><span style="margin-left:auto">${ic("bookmark")}</span></div>`));
 E("Social", "lm", 285, (t, dk, h) => scr(h, dk, `<div class="row sb"><span class="tl e">Moments</span><span class="row" style="gap:4px"><span class="ib">${ic("heart")}</span><span class="ib">${ic("send")}</span></span></div>
   <div class="story">${["You", "kenji", "amaraa", "lou.b", "felix"].map((x, i) => `<div>${av(x, i)}${t(x)}</div>`).join("")}</div>${pic(4, "ph")}<div class="pacts"><span>${ic("heart")}</span><span>${ic("chat")}</span><span>${ic("send")}</span></div>`));
-E("Social", "hsE", 50, (t, dk, h) => scr(h, dk, `<div class="img" style="--g:${ART("peaks")};margin:-20px -20px 0;border-radius:12px 12px 0 0;height:96px"></div>
+E("Social", "hsE", 50, (t, dk, h) => scr(h, dk, `<div class="img" style="--g:${ART("peaks")};margin:-16px -16px 0;border-radius:12px 12px 0 0;height:96px"></div>
   <div class="row sb" style="margin-top:-48px;align-items:flex-end;position:relative;z-index:1"><i class="av" style="width:80px;height:80px;font-size:30px;background:${AVP[0]};box-shadow:0 0 0 4px var(--sf)">R</i><span class="btn fill">Follow</span></div>
   <div class="col" style="gap:4px">${t("Rafa Oliveira")}<span class="bm v">@rafa.draws · Illustrator in Porto</span></div>
   <div class="row" style="gap:20px">${[["412", "Posts"], ["18.4k", "Followers"], ["301", "Following"]].map(x => `<div class="col"><span class="tm tnum">${x[0]}</span><span class="bs v">${x[1]}</span></div>`).join("")}</div>`));
@@ -1861,15 +1929,27 @@ function breakAxis(k, t, push) {
   return snap(k, s.log ? t * Math.pow(2, dir * d) : t + dir * d);
 }
 
-const DECK = [["#6f7cf6", 234], ["#f3aebd", 348], ["#f9df4a", 51], ["#f2903a", 28], ["#ea573b", 10], ["#2f45e6", 232]];
+const DECK = [["#8c96fb", 232], ["#f79ab0", 346], ["#fbd84f", 48], ["#ffa463", 26], ["#86e07a", 112], ["#43ccb4", 170], ["#ff8670", 10], ["#b18dff", 264]];
+// Fit tall screens into the space available without ever scaling the type.
+function fitCard() {
+  const c = $("specimen").firstElementChild; if (!c || !c.classList.contains("m3")) return;
+  c.classList.remove("fit1", "fit2", "scrolls");
+  const over = () => c.scrollHeight - c.clientHeight > 1;
+  // Screens keep all their content; a tall one runs off the bottom of the panel instead.
+}
+addEventListener("resize", () => { clearTimeout(fitCard.t); fitCard.t = setTimeout(fitCard, 120); });
+
 function deckSwap() {
   const st = $("stage");
-  if (!reduce && $("specimen").children.length) {
-    const r = st.getBoundingClientRect(), g = st.cloneNode(true);
-    g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
-    g.classList.add("cardghost"); Object.assign(g.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
-    document.body.appendChild(g); setTimeout(() => g.remove(), 450);
-    st.classList.remove("enter"); void st.offsetWidth; st.classList.add("enter");
+  // Motion: the outgoing screen contracts and sinks inside the card panel while the panel recolours;
+  // the next screen settles in from slightly above. Nothing leaves the panel.
+  const sp = $("specimen");
+  if (!reduce && sp.children.length) {
+    const old = sp.firstElementChild, r = old.getBoundingClientRect(), o = st.getBoundingClientRect(), g = old.cloneNode(true);
+    g.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); g.classList.add("cardghost");
+    Object.assign(g.style, { left: (r.left - o.left) + "px", top: (r.top - o.top) + "px", width: r.width + "px", height: r.height + "px", maxHeight: "none" });
+    st.appendChild(g); setTimeout(() => g.remove(), 420);
+    sp.classList.remove("enter"); void sp.offsetWidth; sp.classList.add("enter");
   }
   // Flat, bold poster colours. Each screen takes its colour scheme from the tile it sits on; the two cards behind show the next two.
   if (!S.q) S.q = shuffle(DECK.map((_, i) => i));
@@ -1887,17 +1967,20 @@ function newRound() {
   S.tpl = pick(sub.length ? sub : pool); S.seen[S.tpl.id] = 1;
   S.keys = S.tpl.controls;
   S.faults = shuffle(S.keys).slice(0, Math.min(plan.faults, S.keys.length));
+  if (S.round === 0 && S.keys.includes("size")) S.faults = ["size"]; // round one is unmistakable: the text is plainly the wrong size
   S.start = {}; S.vals = {};
   S.keys.forEach(k => { S.start[k] = S.faults.includes(k) ? breakAxis(k, S.tpl.target[k], plan.push) : S.tpl.target[k]; S.vals[k] = S.start[k]; });
   S.locked = false;
   S.dark = Math.random() < .35; S.note = null; annotate(false); marks(null);
   if (S.tpl.kind === "text" && S.tpl.hue != null && S.cur != null) S.tpl.hue = DECK[S.cur][1];
   $("specimen").innerHTML = S.tpl.html(S.dark);
+  requestAnimationFrame(fitCard);
   { const ui = S.tpl.kind === "text", h = [...S.tpl.id].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
     $("stage").classList.toggle("tiled", ui); if (ui) $("stage").style.setProperty("--tile", S.tpl.hue != null && S.cur != null ? DECK[S.cur][0] : TILES[h % TILES.length]); }
   S.prevTpl = S.tpl; $("stage").classList.remove("sum");
   $("ctxLabel").textContent = ""; $("ctxLabel").classList.remove("mk");
-  $("roundLabel").textContent = `${S.faults.length} off`;
+  $("roundLabel").textContent = `Round ${S.round + 1} of ${PLAN.length}`;
+  $("roundHint").textContent = S.faults.length === 1 ? "One setting is off. Find it and fix it." : `${["", "", "Two", "Three", "Four"][S.faults.length] || S.faults.length} settings are off. Find them and fix them.`;
   $("briefTitle").textContent = S.tpl.title;
   $("seg").hidden = true; document.querySelector(".rail").classList.add("playing");
   $("play").hidden = false; $("result").hidden = true; $("summary").hidden = true;
@@ -2017,8 +2100,8 @@ function cheer(score) {
   m.classList.toggle("pr", score === 100);
   (function f(now) {
     const u = (1 - Math.cos(2 * Math.PI * Math.min(1, (now - t0) / D))) / 2;
-    m.style.setProperty("--lw", 900 - 450 * u); m.style.setProperty("--lw2", 680 + 220 * u);
-    m.style.setProperty("--ld", 100 + 45 * u); m.style.setProperty("--lt", -.02 + .07 * u);
+    m.style.setProperty("--lw", 720 - 300 * u); m.style.setProperty("--lw2", 520 + 200 * u);
+    m.style.setProperty("--ld", 100 + 45 * u); m.style.setProperty("--lt", .005 + .05 * u);
     if (now - t0 < D) requestAnimationFrame(f); else m.classList.remove("pr");
   })(t0);
 }
@@ -2149,8 +2232,8 @@ newRound();
     const t = now - t0;
     if (t > WAIT + STRETCH + HOLD) return end();
     const u = (1 - Math.cos(2 * Math.PI * Math.min(1, Math.max(0, (t - WAIT) / STRETCH)))) / 2;
-    m.style.setProperty("--lw", 900 - 450 * u); m.style.setProperty("--lw2", 680 + 220 * u);
-    m.style.setProperty("--ld", 100 + 45 * u); m.style.setProperty("--lt", -.02 + .07 * u);
+    m.style.setProperty("--lw", 720 - 300 * u); m.style.setProperty("--lw2", 520 + 200 * u);
+    m.style.setProperty("--ld", 100 + 45 * u); m.style.setProperty("--lt", .005 + .05 * u);
     requestAnimationFrame(f);
   })(t0);
 })();
