@@ -1101,6 +1101,16 @@ body:has(.stage.sum) #logo, body:has(.stage.sum) #logo span { color: #fff !impor
 .stage.sum .fin-grid i.na { background: #4a4a4a; border-radius: 50%; clip-path: none; -webkit-mask: none; mask: none; transform: scale(.2); }
 @media (max-width: 899px) { .stage.sum .fin-bars { --cell: 28px; margin-top: 40px; } }
 @media (min-width: 900px) { .stage.sum .fin-bars { --cell: min(28px, 3.2vh); } }
+@media (max-width: 760px) {
+  .rail.playing { position: static; }
+}
+@media (max-width: 760px) and (max-height: 780px) {
+  .wrap { padding-top: 8px !important; }
+  #play { gap: 12px !important; }
+  #play .brief .eyebrow { display: none; }
+  main > .rail, .wrap .rail { padding-top: 16px !important; }
+  .rail.playing .controls { gap: 8px 24px !important; }
+}
 </style>
 </head>
 <body>
@@ -2150,13 +2160,16 @@ function fitCard() {
     h.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:" + c.offsetWidth + "px";
     k.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); k.removeAttribute("id"); k.style.width = "100%"; k.style.height = "";
     h.appendChild(k); applyTo(h, S.tpl, S.tpl.target); sp.appendChild(h);
-    fitCard.base = k.offsetHeight; h.remove();
+    fitCard.base = k.offsetHeight; const kt = k.getBoundingClientRect().top; fitCard.tb = Math.max(0, ...[...k.querySelectorAll(".t")].map(e => e.getBoundingClientRect().bottom - kt)); h.remove();
   }
   c.style.height = fitCard.base + "px"; c.style.setProperty("overflow", "hidden", "important"); c.style.flex = "none";
   // Centre on the whole panel, not on the space left after padding: a card that fits inside the panel with 8px to spare sits dead centre, and only a taller one starts at the top and runs off the bottom.
-  sp.classList.toggle("bleed", fitCard.base > $("stage").clientHeight - 16);
+  const stg = $("stage"), vis = stg.clientHeight, bleed = fitCard.base > vis - 16;
+  sp.classList.toggle("bleed", bleed); c.style.marginTop = "";
+  // A card that runs off the bottom is slid up just far enough that the text being set is in view, never further than its own bottom edge.
+  if (bleed) { const padT = parseFloat(getComputedStyle(stg).paddingTop), room = vis - padT; c.style.marginTop = -Math.round(Math.min(Math.max(0, fitCard.tb + 40 - room), Math.max(0, fitCard.base + 24 - room))) + "px"; }
 }
-addEventListener("resize", () => { clearTimeout(fitCard.t); fitCard.t = setTimeout(fitCard, 120); });
+addEventListener("resize", () => { clearTimeout(fitCard.t); fitCard.t = setTimeout(() => (typeof sizeStage === "function" && S.tpl && !S.locked ? sizeStage() : fitCard()), 120); });
 
 function deckSwap() {
   const st = $("stage");
@@ -2218,7 +2231,17 @@ function newRound() {
   $("briefTitle").textContent = S.tpl.title;
   $("seg").hidden = true; document.querySelector(".rail").classList.add("playing");
   $("play").hidden = false; $("result").hidden = true; $("summary").hidden = true;
-  renderControls(); renderPips(); apply(S.vals);
+  renderControls(); renderPips(); apply(S.vals); sizeStage();
+}
+// On a phone the card panel takes exactly the height left between the header and the controls sheet, measured for this round,
+// so the sheet never covers the card. It is set once per round and does not change while the round is played or corrected.
+const isPhone = () => matchMedia("(max-width: 760px)").matches;
+function sizeStage() {
+  const st = $("stage"), rail = document.querySelector(".rail"); if (!st || !rail) return;
+  if (!isPhone() || st.classList.contains("sum")) { st.style.removeProperty("height"); return fitCard(); }
+  const vh = parseFloat(root.style.getPropertyValue("--vh0")) || innerHeight, top = st.getBoundingClientRect().top + scrollY;
+  st.style.setProperty("height", Math.max(220, Math.round(vh - top - rail.offsetHeight)) + "px", "important");
+  fitCard.key = null; fitCard();
 }
 
 function renderControls() {
