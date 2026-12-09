@@ -52,7 +52,7 @@ Five rounds make a session. Later rounds are subtler and break more at once.
 
 ## Built with
 
-- One HTML file, no build step and no dependencies.
+- Plain HTML, CSS and JavaScript in three files (`index.html`, `styles.css`, `app.js`). No framework, no build step and no dependencies.
 - [Roboto Flex](https://fonts.google.com/specimen/Roboto+Flex), a variable font, for the interface and every specimen.
 
 ## Run it locally
