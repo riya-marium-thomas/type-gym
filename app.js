@@ -75,7 +75,7 @@ POSTERS.filter((c, i) => [0, 2, 4, 7, 8, 10, 11, 13, 14, 15, 17, 19].includes(i)
   const v = VOICE[c[4]], lay = (i * 3 + 1) % 7, pal = PAL[(i * 7) % 10];
   const wide = w => [...w].reduce((a, ch) => a + (/[mwMW]/.test(ch) ? 1.5 : /[iltfrj.]/.test(ch) ? .6 : 1), 0);
   const n = Math.max(wide(c[0]), wide(c[1])), size = Math.max(56, Math.min(100, Math.floor(330 / (n * v.cw))));
-  posterJobs.push({ id: `p${i}-${j}`, kind: "display", ctx: "Poster", title: v.titles[j], controls: ["size", "lh", "ls", "wght"],
+  posterJobs.push({ id: `p${i}-${j}`, kind: "display", ctx: "Poster", pal, title: v.titles[j], controls: ["size", "lh", "ls", "wght"],
     target: FULL({ size, lh: v.lh, ls: v.ls, wght: v.wght }),
     html: () => `<div class="poster lay${lay}" style="--pb:${pal[0]};--pi:${pal[1]};--ph:${pal[2]}">${LAYOUT[lay](c)}</div>` });
 } });
@@ -621,7 +621,7 @@ E("Health", "hsE", 100, (t, dk, h) => scr(h, dk, `<div class="row sb"><span clas
   <div class="map" style="--mp:var(--sfc)"><svg viewBox="0 0 300 150"><path d="M30 120 C 60 60, 110 140, 150 80 S 230 30, 270 60" fill="none" stroke="var(--p)" stroke-width="5" stroke-linecap="round"/></svg></div>
   <div class="grid3">${[["Pace", "5'13\""], ["Elev.", "42 m"], ["Avg HR", "154"]].map(x => `<div class="col"><span class="bs v">${x[0]}</span><span class="tm tnum">${x[1]}</span></div>`).join("")}</div>`));
 E("Health", "bm", 310, (t, dk, h) => scr(h, dk, `<span class="tl">How are you feeling?</span><div class="row sb">${["Rough", "Low", "Okay", "Good", "Great"].map((x, i) => `<div class="col center" style="gap:6px">${shape([3, 4, 6, 8, 10][i], .14, i === 3 ? "var(--p)" : "var(--sc)", 46)}<span class="lm ${i === 3 ? "" : "v"}">${x}</span></div>`).join("")}</div>
-  <div class="field o"><span class="lm">Note</span>${t("Slept well, long walk at lunch. A bit tired after the late meeting.", "span")}</div><span class="btn lg fill w">Save entry</span>`), { tint: [5] }); // a mood check-in always sits on the teal
+  <div class="field o"><span class="lm">Note</span>${t("Slept well, long walk at lunch. A bit tired after the late meeting.", "span")}</div><span class="btn lg fill w">Save entry</span>`), { tint: [2] }); // a mood check-in always sits on the teal
 
 /* Chat */
 E("Chat", "bl", 220, (t, dk, h) => scr(h, dk, `<div class="bar"><span class="ib">${ic("left")}</span>${av("Tomás", 2, "s")}<div class="col f1" style="text-align:left"><span class="tm">Tomás</span><span class="bs v">Online</span></div><span class="ib">${ic("video")}</span></div>
@@ -717,7 +717,7 @@ E("Search", "ll", 70, (t, dk, h) => scr(h, dk, `<div class="search">${ic("search
   <span class="tm">Recent</span><div class="list">${[["Ericeira", "12–15 Jan · 2 guests"], ["Porto, Ribeira", "Any week · 1 guest"]].map(x => `<div class="li"><span class="lead sq sc">${ic("clock")}</span><div class="col"><span class="bl">${x[0]}</span><span class="bs v">${x[1]}</span></div></div>`).join("")}</div>`));
 E("Search", "tm", 135, (t, dk, h) => scr(h, dk, `<div class="search" style="height:48px">${ic("search")}<span class="f1" style="color:var(--os)">ramen</span>${ic("filter")}</div><span class="lm v">32 PLACES NEARBY</span>
   <div class="list">${[["Kumo Ramen", "4.6 · Japanese · 450 m", "Open"], ["Shio & Co.", "4.4 · Noodles · 900 m", "Busy"], ["Ramen Rōshi", "4.8 · Japanese · 1.4 km", "Closes 22:00"]].map((x, i) => `<div class="li"><span class="lead img" style="background:${GR[i]}"></span><div class="col f1">${t(x[0])}<span class="bm v">${x[1]}</span><span class="bs pc">${x[2]}</span></div></div>`).join("")}</div>`));
-E("Search", "hm", 355, (t, dk, h) => scr(h, dk, `<div class="search" style="height:48px">${ic("search")}<span class="f1" style="color:var(--os)">velvet</span><span class="ib">${ic("close")}</span></div>
+E("Search", "tl", 355, (t, dk, h) => scr(h, dk, `<div class="search" style="height:48px">${ic("search")}<span class="f1" style="color:var(--os)">velvet</span><span class="ib">${ic("close")}</span></div>
   <div class="col" style="gap:8px;margin-top:16px">${t("No matches for “velvet”")}<p class="bm v">Check the spelling, or try a broader word.</p></div>
   <div class="col" style="gap:8px;margin-top:8px"><span class="lm v">Try instead</span><div class="chips">${["Fabric", "Corduroy", "Suede", "Wool"].map(x => `<span class="chip">${ic("search")}${x}</span>`).join("")}</div></div>`), { ml: 1, brief: "Calm, not alarming" });
 
@@ -929,7 +929,8 @@ const root = document.documentElement;
 // Scrolling on a phone shows and hides the browser's bars, which changes the window height; the card must not resize when that happens.
 (function lockHeight() {
   let w = innerWidth; const set = () => root.style.setProperty("--vh0", innerHeight + "px");
-  set(); addEventListener("resize", () => { if (Math.abs(innerWidth - w) > 24) { w = innerWidth; set(); } });
+  set(); // A phone changes height as its browser bars slide in and out, so there only a width change counts. With a mouse, any window resize counts.
+  addEventListener("resize", () => { if (Math.abs(innerWidth - w) > 24 || matchMedia("(pointer: fine)").matches) { w = innerWidth; set(); } });
 })();
 const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const S = { log: [], run: 0, round: 0, total: 0, scores: [], tpl: null, seen: {}, keys: [], start: {}, vals: {}, faults: [], locked: false };
@@ -969,34 +970,59 @@ function breakAxis(k, t, push) {
   return snap(k, s.log ? t * Math.pow(2, dir * d) : t + dir * d);
 }
 
-const DECK = [["#8c96fb", 232], ["#f79ab0", 346], ["#fbd84f", 48], ["#ffa463", 26], ["#86e07a", 112], ["#43ccb4", 170], ["#ff8670", 10], ["#b18dff", 264]];
+// Six card colours, softened from a reference palette (pink, mindaro, powder blue, citron, blush pop, cream), each with its hue.
+// The hue drives the screen's colour scheme, and also the page behind the card: a dark shade of the same hue, with text in a pale tint of it.
+const DECK = [["#e8a8b1", 353], ["#e8eba8", 61], ["#8da9c1", 207], ["#b9b978", 65], ["#d895bd", 326], ["#e5e5bc", 57]];
+// Each setting has a small shape, used beside its slider and again on the last screen.
+const GLYPH = { size: "star", lh: "pill", ls: "arrow", wght: "hex", measure: "dash" };
 // Keep a screen inside the panel while the player drags the sliders.
 // A screen that fits at the designer's setting must never poke out of the panel just because the player's text made it taller:
 // in that case the whole screen is shown slightly smaller so all of it stays in view. A screen that is taller than the panel
 // even at the designer's setting (a long feed, say) is left alone and runs off the bottom edge on purpose.
+// Height the current screen card would have at a given set of values, measured on a hidden copy.
+function cardHeightAt(vals) {
+  const sp = $("specimen"), c = sp && sp.querySelector(":scope > .m3:not(.cardghost)"); if (!c) return 0;
+  const h = document.createElement("div"), k = c.cloneNode(true);
+  h.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:" + c.offsetWidth + "px";
+  k.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); k.removeAttribute("id"); k.style.width = "100%"; k.style.height = ""; k.style.marginTop = "";
+  h.appendChild(k); sp.appendChild(h); applyTo(h, S.tpl, vals); const out = k.offsetHeight; h.remove(); return out;
+}
+// A broken setting must not blow the card up. If the starting values make the card more than about 15% taller than the designer's version,
+// each broken setting that adds height is flipped to the other side of its target (too big becomes too small, too loose becomes too tight),
+// and if that is not enough it is pulled halfway back towards the target. The card then stays compact and centred all round.
+function tameStart() {
+  const T = S.tpl.target, base = cardHeightAt(T); if (!base) return;
+  const ok = () => cardHeightAt(S.start) <= base * 1.15 + 8;
+  if (ok()) return;
+  for (const k of ["size", "lh", "measure", "ls", "wght"]) {
+    if (!S.faults.includes(k)) continue;
+    const s = spec(k), was = S.start[k], t = T[k], alt = snap(k, s.log ? t * t / was : t - (was - t));
+    const gap = v => s.log ? Math.abs(Math.log2(v / t)) : Math.abs(v - t);
+    const trial = Object.assign({}, S.start, { [k]: alt });
+    if (gap(alt) >= gap(was) * .4 && cardHeightAt(trial) < cardHeightAt(S.start)) S.start[k] = alt;
+    if (ok()) break;
+  }
+  for (let i = 0; i < 3 && !ok(); i++) S.faults.forEach(k => { const s = spec(k), t = T[k], v = S.start[k]; S.start[k] = snap(k, s.log ? Math.sqrt(v * t) : (v + t) / 2); });
+  S.keys.forEach(k => { S.vals[k] = S.start[k]; });
+}
 function fitCard() {
   const sp = $("specimen"), c = sp && sp.querySelector(":scope > .m3:not(.cardghost)"); if (!c || !S.tpl) return;
   c.classList.remove("fit1", "fit2", "scrolls"); c.style.zoom = "";
-  // A card is never scaled. It is locked to the height it has at the designer's setting, so moving a slider reflows the text inside it without resizing the card:
-  // a card that fits sits centred in the panel, and one that is taller than the panel runs off the bottom.
-  const cs = getComputedStyle(sp), room = sp.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  if (room < 80) return;
-  const key = S.tpl.id + ":" + c.offsetWidth + ":" + Math.round(room) + ":" + c.classList.contains("dk");
+  // A card is never scaled and never clipped: it is as tall as its text makes it and sits centred in the panel.
+  // The panel does not follow it. Once per round the card is measured at the designer's setting and at the starting setting,
+  // and the panel is sized for the taller of the two, so the controls underneath stay put while a slider is dragged.
+  const key = S.tpl.id + ":" + c.offsetWidth + ":" + c.classList.contains("dk") + ":" + S.round;
   if (fitCard.key !== key) {
-    fitCard.key = key;
-    const h = document.createElement("div"), k = c.cloneNode(true);
-    h.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:" + c.offsetWidth + "px";
-    k.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); k.removeAttribute("id"); k.style.width = "100%"; k.style.height = "";
-    h.appendChild(k); applyTo(h, S.tpl, S.tpl.target); sp.appendChild(h);
-    fitCard.base = k.offsetHeight; const kt = k.getBoundingClientRect().top; fitCard.tb = Math.max(0, ...[...k.querySelectorAll(".t")].map(e => e.getBoundingClientRect().bottom - kt)); h.remove();
+    fitCard.key = key; fitCard.base = cardHeightAt(S.tpl.target);
+    fitCard.box = Math.max(fitCard.base, cardHeightAt(S.start && Object.keys(S.start).length ? S.start : S.tpl.target));
   }
-  c.style.height = fitCard.base + "px"; c.style.setProperty("overflow", "hidden", "important"); c.style.flex = "none";
-  // Centre on the whole panel, not on the space left after padding: a card that fits inside the panel with 8px to spare sits dead centre, and only a taller one starts at the top and runs off the bottom.
-  const stg = $("stage"), vis = stg.clientHeight, bleed = fitCard.base > vis - 16;
-  sp.classList.toggle("bleed", bleed); c.style.marginTop = "";
-  // A card that runs off the bottom is slid up just far enough that the text being set is in view, never further than its own bottom edge.
-  if (bleed) { const padT = parseFloat(getComputedStyle(stg).paddingTop), room = vis - padT; c.style.marginTop = -Math.round(Math.min(Math.max(0, fitCard.tb + 40 - room), Math.max(0, fitCard.base + 24 - room))) + "px"; }
+  c.style.height = ""; c.style.removeProperty("overflow"); c.style.flex = "none"; c.style.marginTop = "";
+  // Only a card taller than the panel itself hangs from the top and runs off the bottom.
+  const stg = $("stage"), scs = getComputedStyle(stg), room = stg.clientHeight - parseFloat(scs.paddingTop) - parseFloat(scs.paddingBottom) - parseFloat(getComputedStyle(sp).paddingBottom);
+  c.style.setProperty("max-height", Math.max(120, Math.round(room)) + "px", "important"); // never taller than its area, so it cannot cover the controls
+  sp.classList.toggle("bleed", c.offsetHeight > stg.clientHeight - 16);
 }
+addEventListener("resize", () => setTimeout(stack, 200));
 addEventListener("resize", () => { clearTimeout(fitCard.t); fitCard.t = setTimeout(() => (typeof sizeStage === "function" && S.tpl && !S.locked ? sizeStage() : fitCard()), 120); });
 
 function deckSwap() {
@@ -1007,9 +1033,12 @@ function deckSwap() {
   if (!reduce && sp.children.length && !st.classList.contains("sum")) {
     const old = sp.firstElementChild, r = old.getBoundingClientRect(), o = st.getBoundingClientRect(), g = old.cloneNode(true), pg = document.createElement("div");
     g.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); g.removeAttribute("id"); g.classList.add("cardghost");
+    { const cs = getComputedStyle(root); ["--size", "--opsz", "--lh", "--ls", "--wght", "--measure"].forEach(k => g.style.setProperty(k, cs.getPropertyValue(k))); } /* the copy keeps the old round's type settings while it leaves */
     Object.assign(g.style, { left: (r.left - o.left) + "px", top: (r.top - o.top) + "px", width: r.width + "px", height: r.height + "px", maxHeight: "none" });
     pg.className = "deckghost"; pg.style.background = getComputedStyle(st).backgroundColor;
-    pg.appendChild(g); st.appendChild(pg); setTimeout(() => pg.remove(), 340);
+    // On glass the outgoing card is cropped along its own bottom edge (and left free on the other three sides) while it sinks and fades.
+    if (document.body.classList.contains("glass")) pg.style.clipPath = `inset(-80px -80px ${Math.max(0, Math.round(o.bottom - r.bottom))}px -80px)`;
+    pg.appendChild(g); st.appendChild(pg); setTimeout(() => pg.remove(), 420);
     sp.classList.remove("enter"); void sp.offsetWidth; sp.classList.add("enter");
   }
   // Flat, bold poster colours. Each screen takes its colour scheme from the tile it sits on; the two cards behind show the next two.
@@ -1032,6 +1061,7 @@ function deckSwap() {
   const p = st.parentElement; p.style.setProperty("--d1", DECK[S.q[0]][0]); p.style.setProperty("--d2", DECK[S.q[1]][0]);
 }
 function newRound() {
+  { const rc = $("recap"); if (rc) rc.remove(); document.body.classList.remove("recapping"); }
   deckSwap();
   S.run++; hidePtr();
   const plan = PLAN[S.round], roomy = $("stage").clientWidth >= 600;
@@ -1049,9 +1079,38 @@ function newRound() {
   S.dark = Math.random() < .35; S.note = null; annotate(false); marks(null);
   if (S.tpl.kind === "text" && S.tpl.hue != null && S.cur != null) S.tpl.hue = DECK[S.cur][1];
   $("specimen").innerHTML = S.tpl.html(S.dark);
+  tameStart();
   requestAnimationFrame(fitCard);
-  { const ui = S.tpl.kind === "text", h = [...S.tpl.id].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
-    $("stage").classList.toggle("tiled", ui); if (ui) $("stage").style.setProperty("--tile", S.tpl.hue != null && S.cur != null ? DECK[S.cur][0] : TILES[h % TILES.length]); }
+  // One colour in three strengths. On a screen round the colour is the card's: the panel in the colour itself, the page behind in a dark shade of the same hue,
+  // and text in the colour itself, lightened a little. On a poster round the colours come from the poster: the panel is a mid-tone between its two colours,
+  // the page is its darker colour deepened, and text is its lighter colour.
+  { const ui = S.tpl.kind === "text", h = [...S.tpl.id].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7), st = $("stage"), b = document.body, pal = !ui && S.tpl.pal;
+    const lum = x => { const n = parseInt(x.slice(1), 16); return .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255); };
+    const on = ui && S.cur != null, lt = pal && (lum(pal[0]) > lum(pal[1]) ? pal[0] : pal[1]), dk = pal && (lt === pal[0] ? pal[1] : pal[0]);
+    st.classList.toggle("tiled", ui || !!pal);
+    if (ui) st.style.setProperty("--tile", S.tpl.hue != null && S.cur != null ? DECK[S.cur][0] : TILES[h % TILES.length]);
+    else if (pal) st.style.setProperty("--tile", pal[0]); // the blurred page behind a poster is made from the poster's own background colour
+    b.classList.add("duo"); b.classList.remove("duo-pale");
+    // Rim light for the glass look, caught from the card above: a light screen throws a bright near-white edge, a dark screen a dimmer tinted one.
+    const dim = ui ? S.dark : pal && lum(pal[0]) < 110, light = on ? DECK[S.cur][0] : pal ? lt : "#fff";
+    b.classList.toggle("dimcard", !!dim);
+    if (on) {
+      paintPage(DECK[S.cur][1], light, dim);
+      // If the screen has a picture, the page takes the picture's main colour instead of the card's.
+      const id = S.tpl.id; dominantHue(h => { if (S.tpl && S.tpl.id === id && !$("stage").classList.contains("sum")) paintPage(h, `hsl(${h} 56% 80%)`, dim); });
+    } else {
+      // A poster round takes its page colour from the poster: its background colour sets the hue, or its most colourful ink if the background is near white or black.
+      // A black and white poster has no hue to give, so its page stays neutral.
+      const hs = x => { const n = parseInt(x.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, bl = (n & 255) / 255, mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), c = mx - mn;
+        return [c ? Math.round(((mx === r ? ((g - bl) / c + 6) % 6 : mx === g ? (bl - r) / c + 2 : (r - g) / c + 4) * 60)) : 0, c]; };
+      const bgc = pal ? hs(pal[0]) : [0, 0], best = bgc[1] > .1 ? bgc : pal ? [pal[2], pal[1]].map(hs).reduce((a, k) => k[1] > a[1] ? k : a) : [0, 0];
+      if (best[1] > .1) paintPage(best[0], `hsl(${best[0]} 56% 80%)`, dim);
+      else {
+        b.style.setProperty("--duo", "#171717"); b.style.setProperty("--duo2", "transparent"); b.style.setProperty("--duo3", "transparent");
+        b.style.setProperty("--duo-ink", "#fff"); b.style.setProperty("--duo-light", "#e9e9e6");
+        b.style.setProperty("--rim", "rgba(255,255,255,.3)"); b.style.setProperty("--rim-hi", "rgba(255,255,255,.75)");
+      }
+    } }
   S.prevTpl = S.tpl; $("stage").classList.remove("sum");
   $("ctxLabel").textContent = ""; $("ctxLabel").classList.remove("mk");
   $("roundLabel").textContent = `Round ${S.round + 1} of ${PLAN.length}`;
@@ -1059,25 +1118,112 @@ function newRound() {
   $("briefTitle").textContent = S.tpl.title;
   $("seg").hidden = true; document.querySelector(".rail").classList.add("playing");
   $("play").hidden = false; $("result").hidden = true; $("summary").hidden = true;
-  renderControls(); renderPips(); apply(S.vals); sizeStage();
+  renderControls(); renderPips(); apply(S.vals); sizeStage(); glassBg(); stack(); reflect();
+}
+
+// The two frosted sheets behind the current card, standing for the next two rounds. They are siblings of the card, so they can sit behind it,
+// and they are re-placed whenever the card changes size.
+function stack() {
+  const sp = $("specimen"), el = sp && sp.querySelector(":scope > .m3:not(.cardghost), :scope > .poster"); if (!el) return;
+  [[1, 12, 10], [2, 26, 19]].forEach(([n, inset, up]) => {
+    let s = sp.querySelector(":scope > .stk" + n); if (!s) { s = document.createElement("div"); s.className = "stk stk" + n; s.setAttribute("aria-hidden", "true"); sp.appendChild(s); }
+    s.style.width = Math.max(0, el.offsetWidth - inset * 2) + "px"; s.style.transform = `translate(${el.offsetLeft + inset}px, ${el.offsetTop - up}px)`;
+  });
+  if (stack.el !== el && window.ResizeObserver) { if (stack.ro) stack.ro.disconnect(); stack.ro = new ResizeObserver(() => stack()); stack.ro.observe(el); stack.el = el; }
+  clearTimeout(stack.t); stack.t = setTimeout(() => reflect(true), 60); // the card changed, so refresh its reflection once it settles
+}
+// Reflection, as light only: how strongly the card lights the top edge of the controls sheet depends on how close the sheet is to it.
+// --near goes from 0, when the sheet's top edge is 120px or more below the card, to 1 when it has slid up to the card's bottom edge.
+function reflect() {
+  const sp = $("specimen"), rail = document.querySelector(".rail"), el = sp && sp.querySelector(":scope > .m3:not(.cardghost), :scope > .poster");
+  if (!el || !rail) return;
+  const gap = rail.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
+  rail.style.setProperty("--near", Math.min(1, Math.max(0, 1 - gap / 120)).toFixed(2));
+  // The fixed sheet behind the controls starts just under the card, close above the first line of the controls.
+  let sb = $("sheetbg"); if (!sb) { sb = document.createElement("div"); sb.id = "sheetbg"; sb.setAttribute("aria-hidden", "true"); document.body.insertBefore(sb, document.querySelector(".wrap")); }
+  const cr = el.getBoundingClientRect(), pb = document.querySelector(".pile").getBoundingClientRect().bottom;
+  sb.style.setProperty("--sheet-top", Math.round(pb - 8) + "px"); // fixed to the bottom of the card's area, so it does not move when the card changes size
+  // The controls are hidden wherever they have scrolled above the sheet's top edge, so they slide away under that edge.
+  const pile = document.querySelector(".pile"), glass = document.body.classList.contains("glass") && !$("stage").classList.contains("sum");
+  const b = pile && glass ? Math.round(pile.getBoundingClientRect().bottom - rail.getBoundingClientRect().top) : 0;
+  // Nothing shows above the sheet's top edge (8px above the bottom of the card's area); just inside the edge the controls fade in over 26px.
+  const m = b > 0 ? `linear-gradient(to bottom, transparent ${Math.max(0, b - 6)}px, #000 ${b + 20}px)` : "";
+  rail.style.webkitMaskImage = m; rail.style.maskImage = m;
+}
+addEventListener("scroll", () => { if (reflect.raf) return; reflect.raf = requestAnimationFrame(() => { reflect.raf = 0; reflect(); }); }, { passive: true });
+// Colours for the page and controls of a screen round, all from one hue: a dark base, a slightly brighter and a much darker tone of it for depth,
+// a light version for the main button and a pale tint for text. dim says the screen card is dark, which makes the rim light weaker.
+function paintPage(h, light, dim) { paintPage.last = [h, light, dim];
+  const b = document.body;
+  b.style.setProperty("--duo", `hsl(${h} 44% 15%)`);
+  b.style.setProperty("--duo2", `hsl(${(h + 8) % 360} 50% 21% / .7)`);
+  b.style.setProperty("--duo3", `hsl(${(h + 352) % 360} 48% 8% / .85)`);
+  b.style.setProperty("--duo-ink", `color-mix(in srgb, ${light} 52%, #fff)`); b.style.setProperty("--duo-light", light);
+  b.style.setProperty("--rim", dim ? `color-mix(in srgb, ${light} 42%, transparent)` : `color-mix(in srgb, color-mix(in srgb, ${light} 30%, #fff) 85%, transparent)`);
+  b.style.setProperty("--rim-hi", dim ? `color-mix(in srgb, ${light} 80%, #fff)` : `color-mix(in srgb, ${light} 22%, #fff)`);
+}
+// The main colour of the picture on the current screen card, if it has one. The picture is drawn small into a hidden canvas, its pixels are sorted into
+// twelve hue groups weighted by how colourful they are, and the heaviest group wins. Calls back with a hue, or not at all if there is no picture.
+function dominantHue(done) {
+  const el = document.querySelector("#specimen > .m3:not(.cardghost) .img"); if (!el) return;
+  const bg = getComputedStyle(el).backgroundImage, url = /url\("?(data:image\/svg\+xml[^"]+)"?\)/.exec(bg);
+  const stops = (bg.replace(/url\([^)]*\)/g, "").match(/rgba?\([^)]+\)/g) || []);
+  const cv = document.createElement("canvas"), W = cv.width = 40, H = cv.height = 28, cx = cv.getContext("2d", { willReadFrequently: true });
+  if (stops.length) { const g = cx.createLinearGradient(0, 0, 0, H); stops.forEach((c, i) => g.addColorStop(stops.length > 1 ? i / (stops.length - 1) : 0, c)); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+  const finish = () => {
+    let d; try { d = cx.getImageData(0, 0, W, H).data; } catch (e) { return; }
+    const bins = Array.from({ length: 12 }, () => [0, 0, 0]);
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i] / 255, g = d[i + 1] / 255, bl = d[i + 2] / 255, mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), c = mx - mn; if (c < .08) continue;
+      const hh = (mx === r ? ((g - bl) / c + 6) % 6 : mx === g ? (bl - r) / c + 2 : (r - g) / c + 4) * 60, w = c * (1 - Math.abs(mx + mn - 1) * .6), k = bins[Math.floor(hh / 30) % 12];
+      k[0] += w; k[1] += Math.cos(hh * Math.PI / 180) * w; k[2] += Math.sin(hh * Math.PI / 180) * w;
+    }
+    const top = bins.reduce((a, k) => k[0] > a[0] ? k : a, bins[0]); if (top[0] <= 0) return;
+    done(Math.round((Math.atan2(top[2], top[1]) * 180 / Math.PI + 360) % 360));
+  };
+  if (!url) return finish();
+  const im = new Image(); im.onload = () => { try { cx.drawImage(im, 0, 0, W, H); } catch (e) {} finish(); }; im.onerror = finish; im.src = url[1];
+}
+// Glass look: paint the page with a big blurred copy of the current card panel. Called once per round.
+function glassBg() {
+  const st = $("stage"); if (!st) return;
+  document.body.classList.add("glass");
+  let bg = $("glassbg"); if (!bg) { bg = document.createElement("div"); bg.id = "glassbg"; bg.setAttribute("aria-hidden", "true"); document.body.prepend(bg); }
+  const w = st.offsetWidth, h = st.offsetHeight; if (!w || !h) return;
+  const g = st.cloneNode(true), box = document.createElement("div");
+  g.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); g.removeAttribute("id");
+  g.querySelectorAll(".deckghost, .stage-top").forEach(e => e.remove());
+  g.style.cssText = `width:${w}px;height:${h}px;margin:0;border-radius:0;background:${getComputedStyle(st).getPropertyValue("--tile") || "#888"};backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none`;
+  box.className = "gb"; box.style.width = w + "px"; box.style.height = h + "px";
+  box.style.transform = `translate(-50%, -50%) scale(${(Math.max(innerWidth / w, innerHeight / h) * 1.35).toFixed(2)})`;
+  box.appendChild(g); bg.appendChild(box);
+  requestAnimationFrame(() => box.classList.add("on"));
+  [...bg.querySelectorAll(".gb")].slice(0, -1).forEach(e => { e.classList.remove("on"); setTimeout(() => e.remove(), 600); });
 }
 // On a phone the card panel takes exactly the height left between the header and the controls sheet, measured for this round,
 // so the sheet never covers the card. It is set once per round and does not change while the round is played or corrected.
-const isPhone = () => matchMedia("(max-width: 760px)").matches;
+const isPhone = () => matchMedia("(min-width: 0px)").matches;
 function sizeStage() {
-  const st = $("stage"), rail = document.querySelector(".rail"); if (!st || !rail) return;
-  if (!isPhone() || st.classList.contains("sum")) { st.style.removeProperty("height"); return fitCard(); }
-  const vh = parseFloat(root.style.getPropertyValue("--vh0")) || innerHeight, top = st.getBoundingClientRect().top + scrollY;
-  st.style.setProperty("height", Math.max(220, Math.round(vh - top - rail.offsetHeight)) + "px", "important");
+  const st = $("stage"), sp = $("specimen"); if (!st || !sp) return;
+  document.body.classList.add("glass");
+  const card = sp.querySelector(":scope > .m3:not(.cardghost)");
+  if (!card || st.classList.contains("sum")) { st.style.removeProperty("height"); return fitCard(); }
+  // The panel is sized to the card: the taller of its two measured heights plus 40px above and below, never under 400px so most rounds share one height.
+  fitCard.key = null; fitCard();
+  // The panel is pinned to the top of the window, so it always leaves at least 150px of the window for the controls to scroll in.
+  const vh = parseFloat(root.style.getPropertyValue("--vh0")) || innerHeight, cap = Math.max(320, vh - 150);
+  // Padding above and below the card is read from the styles, so each look can set its own. The glass look hugs the card; the flat look keeps a 400px minimum.
+  const cs = getComputedStyle(st), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(getComputedStyle(sp).paddingBottom), floor = document.body.classList.contains("glass") ? 240 : 400;
+  st.style.setProperty("height", Math.min(cap, Math.max(Math.min(floor, cap), Math.round(fitCard.box + pad))) + "px", "important");
   fitCard.key = null; fitCard();
 }
 
 function renderControls() {
-  const box = $("controls"); box.innerHTML = "";
+  const box = $("controls"); box.innerHTML = ""; box.style.setProperty("--cols", S.keys.length <= 4 ? S.keys.length : 3);
   S.keys.forEach(k => {
     const s = spec(k), d = document.createElement("div"); d.className = "ctl";
-    d.innerHTML = `<label for="ax-${k}">${CTL[k].name}</label>
-      <input type="range" id="ax-${k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${S.vals[k]}">`;
+    d.innerHTML = `<label for="ax-${k}"><i class="glyph g-${GLYPH[k]}" aria-hidden="true"></i>${CTL[k].name}</label>
+      <input type="range" class="th-${GLYPH[k]}" id="ax-${k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${S.vals[k]}">`;
     box.appendChild(d);
     d.querySelector("input").addEventListener("input", e => { S.vals[k] = +e.target.value; apply(S.vals); });
   });
@@ -1117,7 +1263,7 @@ function lock() {
   const gain = S.keys.map(k => err0[k] > 0 ? Math.max(0, 1 - err1[k] / err0[k]) : 1 - err1[k]);
   S.scores.push(score); S.total += score;
   { const w = S.keys.filter(k => per[k] < 1).sort((a, b) => per[a] - per[b])[0];
-    S.log.push({ tpl: S.tpl, dark: S.dark, vals: Object.assign({}, S.vals), score, per: S.keys.map(k => per[k]), gain, keys: S.keys.slice(), faults: S.faults.slice(), col: S.cur != null ? DECK[S.cur][0] : "#8c96fb", worst: w ? `${CTL[w].name} ${CTL[w].fmt(S.vals[w])} → ${CTL[w].fmt(T[w])}` : "", tone: w ? tone(per[w]) : tone(1) }); }
+    S.log.push({ el: snapCard(), page: paintPage.last, tpl: S.tpl, dark: S.dark, vals: Object.assign({}, S.vals), score, per: S.keys.map(k => per[k]), gain, keys: S.keys.slice(), faults: S.faults.slice(), col: S.cur != null ? DECK[S.cur][0] : "#8c96fb", worst: w ? `${CTL[w].name} ${CTL[w].fmt(S.vals[w])} → ${CTL[w].fmt(T[w])}` : "", tone: w ? tone(per[w]) : tone(1) }); }
 
   $("play").hidden = true; $("result").hidden = false; document.querySelector(".rail").classList.remove("playing");
   const g = grade(score);
@@ -1129,7 +1275,7 @@ function lock() {
     const sp = spec(k), pos = v => (Math.min(sp.max, Math.max(sp.min, v)) - sp.min) / (sp.max - sp.min) * 100;
     const lo = pos(sp.log ? T[k] / Math.pow(2, sp.tol) : T[k] - sp.tol), hi = pos(sp.log ? T[k] * Math.pow(2, sp.tol) : T[k] + sp.tol), me = pos(S.vals[k]);
     const edge = me < lo ? lo : hi, gap = per[k] < 1 ? `<span class="gap" style="left:${Math.min(me, edge)}%;width:${Math.abs(me - edge)}%"></span>` : "";
-    d.innerHTML = `<div class="ax-top"><span>${CTL[k].name}</span><span class="val">${CTL[k].fmt(S.vals[k])} → ${CTL[k].fmt(T[k])}</span></div>
+    d.innerHTML = `<div class="ax-top"><span><i class="glyph g-${GLYPH[k]}" aria-hidden="true"></i>${CTL[k].name}</span><span class="val">${CTL[k].fmt(S.vals[k])} → ${CTL[k].fmt(T[k])}</span></div>
       <div class="track"><span class="zone" style="left:${lo}%;width:${hi - lo}%"></span>${gap}<i class="you" style="left:${me}%"></i></div>`;
     ax.appendChild(d);
   });
@@ -1288,19 +1434,23 @@ function next() {
   // A shape is as bright as the share of that setting's starting error the player removed on that card: dim for none, full colour for all of it.
   // A small grey dot means the setting was not in play on that card (it was not on the card, or it started right and was left alone).
   // Each setting has its own shape and colour, so the columns can be told apart without relying on colour. The shapes light up card by card while the total counts up.
-  const FIN = { size: ["Size", "#8c96fb", "star"], lh: ["Height", "#f79ab0", "dot"], ls: ["Spacing", "#fbd84f", "gem"], wght: ["Weight", "#43ccb4", "block"], measure: ["Length", "#ffa463", "dash"] };
+  const best = S.log.reduce((a, r, i) => (a < 0 || r.score >= S.log[a].score ? i : a), -1), snaps = S.log.map(r => r.el);
+  const hasSnaps = snaps.length > 0 && snaps.every(Boolean) && document.body.classList.contains("glass"), ANIM = hasSnaps && !reduce, OFF = ANIM ? (snaps.length - 1) * 200 + 1500 : 0;
+  if (best >= 0 && S.log[best].page) paintPage(...S.log[best].page); // the last page takes the colour of the best-scoring card
+  const FIN = { size: ["Size", "#8c96fb", "star"], lh: ["Height", "#f79ab0", "pill"], ls: ["Spacing", "#fbd84f", "arrow"], wght: ["Weight", "#43ccb4", "hex"], measure: ["Length", "#ffa463", "dash"] };
   const cell = (r, k) => { const j = (r.keys || []).indexOf(k); return j < 0 || !((r.faults || []).includes(k) || r.per[j] < 1) ? null : (r.gain || r.per)[j]; };
   const fk = Object.keys(FIN).filter(k => S.log.some(r => cell(r, k) != null));
   const towers = fk.map((k, i) => {
     const vals = S.log.map(r => cell(r, k));
-    const cells = vals.map((v, row) => v == null ? '<i class="na"></i>' : `<i class="lit" style="--d:${500 + row * 220 + i * 60}ms;--k:${Math.round(18 + v * 82)}%"></i>`).join("");
+    const cells = vals.map((v, row) => v == null ? '<i class="na"></i>' : `<i class="lit" style="--d:${OFF + 450 + row * 90 + i * 50}ms;--k:${Math.round(18 + v * 82)}%"></i>`).join("");
     const said = vals.map((v, row) => `card ${row + 1} ${v == null ? "not in play" : Math.round(v * 100) + "%"}`).join(", ");
     return `<div class="fin-col sh-${FIN[k][2]}" style="--rc:${FIN[k][1]}" role="img" aria-label="${CTL[k].name}: ${said}"><div class="fin-grid">${cells}</div><span class="fin-s">${FIN[k][0]}</span></div>`;
   }).join("");
-  $("specimen").innerHTML = `<div class="fin" id="fin" style="--n:${fk.length}"><div class="fin-lab" id="finLab">${rank}</div><div class="fin-big" id="finNum">${reduce ? S.total : 0}</div><div class="fin-of">/ 500</div><div class="fin-bars">${towers}</div></div>`;
+  const DW = Math.min(240, innerWidth - 120), deckBox = hasSnaps ? `<div class="fin-deck" id="finDeck" aria-hidden="true" style="width:${DW}px;height:${(snaps.length - 1) * recap.strip() + Math.round(DW * recap.ratio())}px"></div>` : "";
+  $("specimen").innerHTML = `<div class="fin" id="fin" style="--n:${fk.length}">${deckBox}<div class="fin-lab" id="finLab">${rank}</div><div class="fin-big" id="finNum">${reduce ? S.total : 0}</div><div class="fin-of">/ 500</div><div class="fin-bars">${towers}</div></div>`;
   $("stage").classList.add("sum"); $("stage").classList.remove("tiled"); $("stage").style.removeProperty("height"); // the last screen sizes itself; drop the height set for the round
   $("stage").style.setProperty("--fin", S.cur != null ? DECK[S.cur][0] : "#86e07a");
-  if (!reduce) setTimeout(() => tween(500 + S.log.length * 260 + 500, e => { const n = $("finNum"); if (n) n.textContent = Math.round(S.total * e); }), 350);
+  if (!reduce) setTimeout(() => tween(S.log.length * 90 + 900, e => { const n = $("finNum"); if (n) n.textContent = Math.round(S.total * (recap.skip ? 1 : e)); }), OFF + 350);
   $("play").hidden = true; $("result").hidden = true; $("summary").hidden = false; $("copyNote").textContent = "";
   // A personal record only counts once there are three earlier sessions to beat.
   const h = hist.load(), pr = h.n >= 3 && S.total > h.best, gain = S.total - h.best, k = dayKey(new Date());
@@ -1310,7 +1460,46 @@ function next() {
   renderProgress(h);
   S.resultText = `Type Gym: ${S.total}/500, ${rank}${pr ? ", new PR" : ""}. Rounds: ${S.scores.join(", ")}.`;
   renderPips();
+  if (hasSnaps) recap(snaps, best, ANIM);
 }
+
+// A still copy of the card as the player locked it, kept for the last page.
+function snapCard() {
+  const c = document.querySelector("#specimen > .m3:not(.cardghost), #specimen > .poster"); if (!c) return null;
+  const r = c.getBoundingClientRect(), g = c.cloneNode(true);
+  g.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); g.removeAttribute("id");
+  applyTo(g, S.tpl, S.vals);
+  return { g, w: r.width, h: r.height, bg: getComputedStyle(c).backgroundColor };
+}
+// Last page: the played cards spring up into a loose stack, then tighten into one block above the score. Without motion they are simply placed.
+function recap(snaps, best, anim) {
+  recap.skip = false;
+  const old = $("recap"); if (old) old.remove();
+  const deck = $("finDeck"); if (!deck) return;
+  const n = snaps.length, W = deck.clientWidth, H = Math.round(W * recap.ratio()), STRIP = recap.strip();
+  const order = snaps.map((_, i) => i).filter(i => i !== best).concat(best >= 0 ? [best] : []); // back to front; the best card is in front
+  const els = order.map(i => { const s = snaps[i], w = document.createElement("div"); w.className = "rc"; Object.assign(w.style, { width: W + "px", height: H + "px", background: s.bg }); Object.assign(s.g.style, { transform: `scale(${W / s.w})`, width: s.w + "px", height: s.h + "px" }); w.appendChild(s.g); return w; });
+  const sc = p => 1 - (n - 1 - p) * .03;
+  const settle = () => {
+    els.forEach((w, p) => { w.style.transition = "none"; w.style.transform = `translate(${W * (1 - sc(p)) / 2}px, ${p * STRIP}px) scale(${sc(p)})`; w.style.opacity = 1; w.style.zIndex = p + 1; deck.appendChild(w); });
+    const o = $("recap"); if (o) o.remove(); document.body.classList.remove("recapping");
+  };
+  if (!anim) return settle();
+  scrollTo(0, 0);
+  const o = document.createElement("div"); o.id = "recap"; o.setAttribute("aria-hidden", "true"); els.forEach(w => o.appendChild(w)); document.body.appendChild(o); document.body.classList.add("recapping");
+  const M = Math.min(1.3, (innerWidth - 48) / W), GAP = 46, top = Math.round((innerHeight - ((n - 1) * GAP + H * M)) / 2);
+  const loose = (p, dy) => { const s = M * sc(p); return `translate(${(innerWidth - W * s) / 2}px, ${top + p * GAP + (dy || 0)}px) scale(${s})`; };
+  els.forEach((w, p) => { w.style.zIndex = p + 1; w.style.transform = loose(p, 120); });
+  void o.offsetWidth;
+  const steps = [], t1 = (n - 1) * 200 + 1150;
+  els.forEach((w, p) => steps.push([p * 200, () => { w.style.opacity = 1; w.style.transform = loose(p); }]));
+  steps.push([t1, () => { const r = deck.getBoundingClientRect(); els.forEach((w, p) => { w.style.transform = `translate(${r.left + scrollX + W * (1 - sc(p)) / 2}px, ${r.top + scrollY + p * STRIP}px) scale(${sc(p)})`; }); }]);
+  steps.push([t1 + 320, () => document.body.classList.remove("recapping")]);
+  steps.push([t1 + 1000, settle]);
+  const timers = steps.map(([t, f]) => setTimeout(f, 60 + t));
+  o.addEventListener("click", () => { timers.forEach(clearTimeout); recap.skip = true; const f = $("fin"), num = $("finNum"); if (f) f.classList.add("skip"); if (num) num.textContent = S.total; settle(); }, { once: true });
+}
+recap.strip = () => (innerWidth < 900 || innerHeight < 960 ? 24 : 32); recap.ratio = () => (innerWidth < 900 || innerHeight < 960 ? .5 : .58); // a tighter block on a phone, so Again stays on screen
 
 // History lives in this browser only. It may be unavailable, so everything works without it.
 let memHist = { days: {}, best: 0, n: 0 };
@@ -1370,23 +1559,58 @@ function intro() {
   // The background changes colour per rep and lands on the colour of the first card, so the intro hands over to the game.
   const cur = (S && S.cur) || 0, cols = [DECK[(cur + 3) % DECK.length][0], DECK[(cur + 5) % DECK.length][0], DECK[cur][0]];
   el.style.backgroundColor = cols[0];
-  const WAIT = 800, REP = 2100, REPS = 3, HOLD = 500, t0 = performance.now();
-  const up = x => 1 - Math.pow(1 - x, 3), dn = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const kind = "fix";
+  const reps = el.querySelector(".reps"), say = el.querySelector(".say"), REPS = 3, t0 = performance.now();
+  const snap = v => 1 + 2.4 * Math.pow(v - 1, 3) + 1.4 * Math.pow(v - 1, 2); // eases to 1 with a small overshoot
+  const clamp = v => Math.min(1, Math.max(0, v));
+  const set = (k, v) => m.style.setProperty(k, v);
   let shown = -1;
-  (function f(now) {
-    if (over) return;
-    const t = now - t0 - WAIT;
-    if (t > REP * REPS + HOLD) return end();
-    const n = Math.min(REPS - 1, Math.max(0, Math.floor(t / REP))), x = Math.min(1, Math.max(0, (t - n * REP) / REP));
-        // Snap, hold, snap: the wordmark snaps out with a small overshoot, holds the stretch, snaps back, then rests.
-    const snap = v => 1 + 2.4 * Math.pow(v - 1, 3) + 1.4 * Math.pow(v - 1, 2);
-    const u = t < 0 || t >= REP * REPS ? 0 : x < .17 ? snap(x / .17) : x < .6 ? 1 : x < .77 ? 1 - snap((x - .6) / .17) : 0;
-    if (t >= 0 && n !== shown) { shown = n; el.style.backgroundColor = cols[n]; }
-    dots.forEach((d, i) => d.classList.toggle("on", t >= 0 && (i < n || (i === n && x > .12) || t >= REP * REPS)));
-    m.style.setProperty("--lw", 720 - 300 * u); m.style.setProperty("--lw2", 520 + 260 * u);
-    m.style.setProperty("--ld", 100 + 40 * u); m.style.setProperty("--lt", .005 + .04 * u);
-    requestAnimationFrame(f);
-  })(t0);
+  if (kind === "fix") {
+    // The intro plays a round on the logo. It starts too small, too loose and too light, and each rep fixes one of those.
+    const WAIT = 700, REP = 1150, HOLD = 900, names = ["Size", "Letter spacing", "Weight"], shapes = ["star", "arrow", "hex"];
+    reps.classList.add("shapes"); dots.forEach((d, i) => { d.className = "g-" + shapes[i]; });
+    // Background colour per rep, in the same dark tones as the game's page: two other card hues first, then the first round's own colour.
+    const hues = [DECK[(cur + 3) % DECK.length][1], DECK[(cur + 5) % DECK.length][1]], bs = document.body.style;
+    const tint = n => { const own = n >= 2 || !document.body.classList.contains("glass");
+      el.style.setProperty("--id", own ? (bs.getPropertyValue("--duo") || "#1b1b1b") : `hsl(${hues[n]} 44% 15%)`);
+      el.style.setProperty("--id2", own ? (bs.getPropertyValue("--duo2") || "#2a2a2a") : `hsl(${(hues[n] + 8) % 360} 50% 21% / .7)`); };
+    tint(0);
+    say.textContent = "Three things are off";
+    (function f(now) {
+      if (over) return;
+      const t = now - t0 - WAIT; if (t > REP * REPS + HOLD) return end();
+      const n = Math.min(REPS - 1, Math.max(0, Math.floor(t / REP)));
+      const p = i => t < 0 ? 0 : snap(clamp((t - i * REP - 250) / 420)); // progress of fix i: waits a beat, then snaps into place
+      if (t >= 0 && n !== shown) { shown = n; tint(n); say.textContent = names[n]; }
+      if (t >= REP * REPS && shown !== 9) { shown = 9; say.textContent = "Let\u2019s do a few reps"; }
+      dots.forEach((d, i) => d.classList.toggle("on", t >= i * REP + 250));
+      const lock = t >= REP * REPS ? Math.sin(Math.PI * clamp((t - REP * REPS) / 380)) * .05 : 0;
+      m.style.transform = `scale(${(.6 + .4 * p(0)) * (1 + lock)})`;
+      set("--lt", .2 - .195 * p(1)); set("--lw", 260 + 460 * p(2)); set("--lw2", 260 + 260 * p(2)); set("--ld", 100);
+      requestAnimationFrame(f);
+    })(t0);
+  } else {
+    // The barbell. A bar opens between Type and Gym, and the word is lifted three times; at the top of each lift it is at its heaviest and widest, with a wobble.
+    const WAIT = 600, REP = 1500, HOLD = 700;
+    reps.classList.remove("shapes"); dots.forEach(d => { d.className = ""; });
+    m.classList.add("bell"); say.textContent = "Let\u2019s do a few reps";
+    (function f(now) {
+      if (over) return;
+      const t = now - t0 - WAIT; if (t > REP * REPS + HOLD) { m.classList.remove("bell"); return end(); }
+      const n = Math.min(REPS - 1, Math.max(0, Math.floor(t / REP))), x = clamp((t - n * REP) / REP), live = t >= 0 && t < REP * REPS;
+      // One lift: push up, hold and wobble, lower, rest.
+      const u = !live ? 0 : x < .26 ? snap(x / .26) : x < .58 ? 1 : x < .8 ? 1 - Math.pow((x - .58) / .22, 2) : 0;
+      const bar = t < 0 ? clamp((t + WAIT - 150) / 350) : t < REP * REPS ? 1 : 1 - clamp((t - REP * REPS) / 300); // the bar opens before the first lift and closes after the last
+      const wob = live && x > .26 && x < .58 ? Math.sin((x - .26) * 60) * 1.2 * (1 - (x - .26) / .32) : 0;
+      const land = live && x >= .8 ? Math.sin(Math.PI * clamp((x - .8) / .14)) : 0; // a small squash as it lands
+      if (t >= 0 && n !== shown) { shown = n; el.style.backgroundColor = cols[n]; }
+      dots.forEach((d, i) => d.classList.toggle("on", t >= 0 && (i < n || (i === n && x > .26) || t >= REP * REPS)));
+      set("--gap", (.42 * snap(bar)).toFixed(3)); set("--bo", bar > .05 ? 1 : 0); set("--bx", m.querySelector(".w1").offsetWidth);
+      set("--lw", 720 + 180 * u); set("--lw2", 520 + 380 * u); set("--ld", 100 + 28 * u); set("--lt", .005);
+      m.style.transform = `translateY(${(.12 - .62 * u) * 1}em) rotate(${wob.toFixed(2)}deg) scale(${1 + .04 * land}, ${1 - .07 * land})`;
+      requestAnimationFrame(f);
+    })(t0);
+  }
 }
 intro();
 $("logo").style.cursor = "pointer"; $("logo").title = "Play the intro again";
