@@ -24,7 +24,7 @@ const SPEC = {
   }
 };
 const ROUNDS = 5;
-const PLAN = [ { faults: 2, push: 1.4 }, { faults: 2, push: .8 }, { faults: 2, push: .7 }, { faults: 3, push: .55 }, { faults: 3, push: .45 } ]; // every round breaks at least two settings (a card with a single setting can only break one)
+const PLAN = [ { faults: 1, push: 1.6 }, { faults: 2, push: .8 }, { faults: 2, push: .7 }, { faults: 3, push: .55 }, { faults: 3, push: .45 } ]; // round one breaks a single setting, as a warm-up; every round after it breaks at least two
 
 
 const FULL = t => Object.assign({ lh: 1.3, ls: 0, wght: 400, measure: 64 }, t);
