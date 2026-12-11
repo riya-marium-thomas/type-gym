@@ -17,7 +17,7 @@ Most designers pick type settings by habit. The difference between 1.3 and 1.5 l
 3. You lock it. Your setting then corrects to the designer's, one property at a time, so you can see what each change does on its own.
 4. Each property shows how far you were from the designer's range, and one sentence explains the biggest miss.
 
-Five rounds make a session. Later rounds are subtler and break more at once.
+Five rounds make a session. Later rounds are subtler and break more at once. The last page gives a total out of 500, one thing to practise next, and how much of each setting's error you fixed.
 
 ## Design decisions
 
@@ -31,15 +31,21 @@ Five rounds make a session. Later rounds are subtler and break more at once.
 
 **Score against a range, not a point.** Good typography rarely has one right answer, and the design systems themselves disagree. Where they disagree, that spread becomes the tolerance: anything inside it gets full marks.
 
+**Score the improvement, not the position.** A round's score is the share of the starting error you removed. Locking without touching anything scores 0, bringing every setting inside its range scores 100, and making things worse cannot go below 0.
+
 **Every round is winnable and none is free.** An automated check confirms each target sits inside its slider's range, and that every broken property starts clearly outside its tolerance, even in the subtlest round.
 
 **Correct one property at a time.** Showing the full correction at once looked good but taught little. Stepping through it makes each change visible.
 
 **No numbers until you lock.** Numbers turn eye training into slider-matching.
 
-**Colour only means closeness.** Green is inside the range, yellow is close, salmon is far. The rest of the interface is black and white so nothing competes with the piece you're judging.
+**Colour follows the card.** The page takes a dark tone of each card's own colour, and the controls sit on a frosted sheet below it, so every round looks different while the card stays the brightest thing on screen. In the results, colour means closeness: green is inside the range, yellow is close, salmon is far.
+
+**One shape per setting.** Size is a star, line height a bun, letter spacing a triangle and weight a hexagon. The same shape appears beside the slider's label, as its handle and on the last page, so settings are never told apart by colour alone.
 
 **Small rewards.** Score 90 or more and the wordmark does a quick stretch; score 100 and Gym jumps too. Each round sits on a little deck of cards: on Next, the old card drops away and the next one comes forward.
+
+**Built for thumbs.** One column at every width. The card is always shown whole, the page scrolls to the controls, and a touch anywhere along a slider moves it.
 
 **Real screens, in Material 3 Expressive style.** 142 rounds: 130 interface screens across checklists, onboarding, home, health charts, chat, social, lists, bottom sheets, dialogs, search, settings, shopping, travel, media, finance, calendar, forms, and everyday apps like recipes, reading and weather, plus 12 posters. Every screen tests one role from the Material 3 type scale, such as body medium or label large, and that role is the answer.
 
@@ -47,7 +53,9 @@ Five rounds make a session. Later rounds are subtler and break more at once.
 
 - Bite-sized lessons with hints. The goal is a trained eye, and that comes from practice and feedback more than instruction.
 - A report-card ending. A gym and a school at once was one metaphor too many.
-- Several colour directions (bold fields, warm paper, fog blue). They pulled attention from the type being judged.
+- Several colour directions (bold fields, warm paper, fog blue, pairs of bright colours). They pulled attention from the type being judged, until the colour was taken from the card itself and kept dark.
+- A grid of shapes on the last page, one per setting per card. Twenty marks that nobody would decode.
+- An ending where the played cards fly back in as a stack. It looked good and said nothing, and it delayed the score by three seconds.
 - A progress heatmap. It was there for the sake of being there.
 
 ## Built with

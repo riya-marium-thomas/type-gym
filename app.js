@@ -8,7 +8,6 @@ const CTL = {
 // Per kind of text: slider range, step, tolerance (full marks inside), zero (no marks beyond), and how far a round may push it.
 // Closeness, 0 to 1: green is inside the designer's range, red is far from it.
 const tone = x => x >= .999 ? "#a9d8b0" : x >= .5 ? "#f4d35e" : "#f2a59a";
-const toneScore = n => tone(n >= 90 ? 1 : n >= 60 ? .6 : 0);
 const SPEC = {
   display: {
     size: { min: 40, max: 130, step: 1, tol: .12, zero: .7, push: .75, log: true },
@@ -25,10 +24,9 @@ const SPEC = {
   }
 };
 const ROUNDS = 5;
-const PLAN = [ { faults: 1, push: 1.6 }, { faults: 1, push: .8 }, { faults: 2, push: .7 }, { faults: 2, push: .55 }, { faults: 3, push: .45 } ];
+const PLAN = [ { faults: 2, push: 1.4 }, { faults: 2, push: .8 }, { faults: 2, push: .7 }, { faults: 3, push: .55 }, { faults: 3, push: .45 } ]; // every round breaks at least two settings (a card with a single setting can only break one)
 
 
-const esc = t => t;
 const FULL = t => Object.assign({ lh: 1.3, ls: 0, wght: 400, measure: 64 }, t);
 
 /* ---------- posters: 20 headlines x 3 fixed layout and palette pairings = 60 ---------- */
@@ -83,164 +81,40 @@ POSTERS.filter((c, i) => [0, 2, 4, 7, 8, 10, 11, 13, 14, 15, 17, 19].includes(i)
 /* ---------- everyday UI: 17 components, 44 content variants ---------- */
 const phone = (inner, dk) => `<div class="phone"><div class="screen ui${dk ? " dk" : ""}">${inner}</div></div>`;
 const panel = (inner, dk, cls) => `<div class="panel ui${dk ? " dk" : ""} ${cls || ""}">${inner}</div>`;
-const sk = n => Array.from({ length: n }, (_, i) => `<div class="sk" style="width:${[92, 78, 85, 60][i % 4]}%"></div>`).join("");
 const rows = r => r.map(x => `<div class="row t"><span>${x[0]}</span><span class="tm">${x[1]}</span><span class="st${x[3] ? " late" : ""}">${x[2]}</span></div>`).join("");
 const uiJobs = [];
-const add = (comp, title, controls, target, variants, render, extra) => variants.forEach((v, n) =>
-  uiJobs.push(Object.assign({ id: `${comp}${n}`, kind: "text", ctx: "UI", title, controls, target: FULL(target), v, html: dk => render(v, dk) }, extra || {})));
-
-add("list", "Read at a glance", ["size", "lh", "ls", "wght"], { size: 14, lh: 1.4 }, [
-  ["Departures", [["Eastgate via Old Quay", "18:42", "On time, four carriages"], ["Fernhill and the airport", "18:49", "Delayed by six minutes", 1], ["Marlow Junction", "18:55", "On time, boards at the rear"]]],
-  ["Flights", [["Lisbon", "06:15", "Gate B14, boarding"], ["Reykjavik", "06:40", "Gate A3, delayed to 07:10", 1], ["Marseille", "07:05", "Gate B9, on time"]]],
-  ["Today", [["Design review", "10:00", "Room 4, forty minutes"], ["Lunch with Ines", "12:30", "Canteen, upper floor"], ["Dentist", "16:15", "Moved from Thursday", 1]]]
-], (v, dk) => phone(`<h2>${v[0]}</h2><div>${rows(v[1])}</div>`, dk));
-
-add("para", "Clear first time", ["size", "lh", "ls", "wght"], { size: 15, lh: 1.5 }, [
-  ["Quiet hours", "Notifications are held between 22:00 and 07:00, then delivered together in the morning. Calls from your favourites still ring."],
-  ["Location", "Your location is used only while the map is open. It is never stored, and you can switch it off here at any time."],
-  ["Backups", "Photos are backed up over Wi-Fi each night while your phone is charging. Videos longer than ten minutes are skipped."]
-], (v, dk) => phone(`<h2>${v[0]}</h2><p class="para t">${v[1]}</p>`, dk));
-
-add("btn", "A button to trust", ["size", "wght", "ls"], { size: 15, lh: 1.2, wght: 600 }, [
-  ["Delete this draft?", "Cancel", "Delete draft"], ["Your basket has three items.", "Back", "Continue to payment"], ["You changed two settings.", "Discard", "Save changes"]
-], (v, dk) => panel(`<p class="fx">${v[0]}</p><div class="btns"><span class="b gh t">${v[1]}</span><span class="b t">${v[2]}</span></div>`, dk));
-
-add("toast", "Noticed, not shouted", ["size", "wght", "ls"], { size: 14, lh: 1.3, wght: 450 }, [
-  ["Message archived", "Undo"], ["Link copied to clipboard", "Open"]
-], (v, dk) => panel(`${mini("mail")}<div class="toast t"><span>${v[0]}</span><b>${v[1]}</b></div>`, dk));
-
-add("chat", "Easy to follow", ["size", "lh", "wght"], { size: 16, lh: 1.35 }, [
-  [["Are you still coming on Saturday?", 0], ["Yes, the 9:40 train. I will bring the tent.", 1], ["Perfect. I have the stove and coffee.", 0]],
-  [["Did the parcel arrive?", 0], ["It came this morning, thank you!", 1], ["Good. The receipt is in the box.", 0]],
-  [["Can we move the review to 3 pm?", 0], ["Works for me. Same room?", 1], ["Yes, room four.", 0]]
-], (v, dk) => phone(`<div class="chat">${v.map(m => `<div class="bub${m[1] ? " me" : ""} t">${m[0]}</div>`).join("")}</div>`, dk));
-
-add("field", "Help that helps", ["size", "lh", "wght"], { size: 13, lh: 1.4 }, [
-  ["New password", "••••••••••", "Use at least twelve characters. A short sentence is easier to remember than a mix of symbols.", 0],
-  ["Email", "ines@harbour", "That address is missing its ending, such as .com or .org.", 1],
-  ["Card number", "4000 1234 56", "Sixteen digits on the front of your card. We never store it.", 0]
-], (v, dk) => panel(`<span class="lab">${v[0]}</span><div class="inp${v[3] ? " bad" : ""}">${v[1]}</div><p class="help${v[3] ? " err" : ""} t">${v[2]}</p>`, dk));
-
-add("tabs", "Tiny, but legible", ["size", "wght", "ls"], { size: 11, lh: 1.2, wght: 550, ls: .01 }, [
-  ["Home", "Search", "Library", "Profile"], ["Today", "Inbox", "Calendar", "Settings"]
-], (v, dk) => panel(`${mini("music")}<div class="tabs2">${v.map((x, i) => `<div class="tab2${i ? "" : " on"}"><i class="ic">${ico({ Home: "home", Search: "search", Library: "lib", Profile: "user", Today: "cal", Inbox: "inbox", Calendar: "cal", Settings: "gear" }[x])}</i><span class="t">${x}</span></div>`).join("")}</div>`, dk),
-  { spec: { ls: { tol: .012 } } });
-
-add("prod", "Scannable", ["size", "lh", "wght"], { size: 14, lh: 1.4 }, [
-  ["Enamel mug", "£14", "Steel with a speckled glaze. Holds 350 ml and survives a campfire.", "#c9d7e8"],
-  ["Desk lamp", "£68", "Folds flat, dims in five steps, and charges from any USB-C port.", "#e8d9c4"],
-  ["Canvas tote", "£22", "Heavy cotton with an inside pocket. Carries a week of groceries.", "#d6e6cf"]
-], (v, dk) => panel(`<div class="img" style="background:${v[3]}"></div><div class="split"><span class="h3">${v[0]}</span><span class="h3">${v[1]}</span></div><p class="desc t">${v[2]}</p>`, dk));
-
-add("tbl", "Numbers that line up", ["size", "wght", "ls"], { size: 14, lh: 1.3 }, [
-  ["March spending", [["Groceries", "£312.40"], ["Transport", "£96.00"], ["Eating out", "£148.75"], ["Subscriptions", "£41.97"]]],
-  ["Storage", [["Photos", "48.2 GB"], ["Documents", "6.9 GB"], ["Mail", "3.1 GB"], ["Free", "41.8 GB"]]],
-  ["Order summary", [["Enamel mug × 2", "£28.00"], ["Canvas tote", "£22.00"], ["Delivery", "£3.50"], ["Total", "£53.50"]]]
-], (v, dk) => panel(`<span class="h3">${v[0]}</span><div>${v[1].map(r => `<div class="tr t"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")}</div>`, dk));
-
-add("empty", "Friendly, not loud", ["size", "lh", "wght", "ls"], { size: 22, lh: 1.15, wght: 650, ls: -.01 }, [
-  ["No messages yet", "When someone writes to you, it will show up here."],
-  ["Nothing saved", "Tap the bookmark on any article to keep it for later."],
-  ["You are all caught up", "New tasks will appear here as they are assigned."]
-], (v, dk) => panel(`<div class="orb">${ico(/messages/.test(v[0]) ? "chat" : /saved/.test(v[0]) ? "bookmark" : "check")}</div><p class="eh t">${v[0]}</p><p class="fx mut">${v[1]}</p>`, dk, "empty"));
-
-add("menu", "Easy to tap", ["size", "wght", "ls"], { size: 16, lh: 1.3, wght: 450 }, [
-  ["Account", "Notifications", "Appearance", "Privacy", "Help"], ["Wi-Fi", "Bluetooth", "Mobile data", "Battery", "Storage"]
-], (v, dk) => phone(`<div>${v.map(x => `<div class="mi t"><span>${x}</span><span class="chev">›</span></div>`).join("")}</div>`, dk));
-
-add("tip", "A readable whisper", ["size", "lh", "wght"], { size: 12, lh: 1.3, wght: 450 }, [
-  "Pin this chat to keep it at the top", "Export the table as a spreadsheet"
-], (v, dk) => panel(`<div class="tip t">${v}</div><div class="icb"></div>`, dk, "tipwrap"));
-
-add("chip", "Caps that breathe", ["size", "wght", "ls"], { size: 11, lh: 1.2, wght: 650, ls: .06 }, [
-  [["Voice notes", "New"], ["Shared folders", "Beta"], ["Offline maps", "Soon"]], [["Standard", "Free"], ["Studio", "Popular"], ["Team", "Save 20%"]]
-], (v, dk) => panel(`<div>${v.map(x => `<div class="mi"><span class="fx">${x[0]}</span><span class="chip t">${x[1]}</span></div>`).join("")}</div>`, dk),
-  { spec: { ls: { tol: .02, zero: .11 } } });
-
-add("art", "A long, easy read", ["size", "lh", "measure"], { size: 16, lh: 1.55, measure: 64 }, [
-  ["How the harbour got its clock back", "The clock above the ferry terminal stopped in 1987 and nobody could agree who owned it. For thirty years it showed ten past four. Then a retired signal engineer asked for the key, climbed the tower with a torch, and found that a single brass pin had sheared. He made a new one at his kitchen table. The clock has kept time ever since."],
-  ["The bakery that opens at midnight", "For forty years the ovens on Mill Lane have been lit at eleven and the door unlocked at twelve. Night nurses, taxi drivers and students queue together for the first trays. The owner says the bread is no different from anyone else's. What people come for, she thinks, is somewhere warm that is open when everything else is shut."],
-  ["Why the bridge is painted every year", "The crew starts at the north tower each April and reaches the south bank in October. By then the salt has already begun on the far end again. Nobody has ever finished painting the bridge, and nobody expects to. The foreman keeps a notebook of every rivet they have replaced, and it now runs to eleven volumes."]
-], (v, dk) => `<div class="article ui${dk ? " dk" : ""}"><h2>${v[0]}</h2><p class="para t">${v[1]}</p></div>`, { wide: true });
-
-add("dlg", "Serious, but calm", ["size", "lh", "ls", "wght"], { size: 15, lh: 1.45 }, [
-  ["Delete 14 photos?", "They will move to Recently Deleted and be removed for good after thirty days.", "Cancel", "Delete"],
-  ["Leave without saving?", "You have changed the title and two paragraphs. Those edits will be lost.", "Keep editing", "Leave"],
-  ["Sign out of all devices?", "You will need your password and a code from your phone to sign back in.", "Cancel", "Sign out"]
-], (v, dk) => panel(`<span class="h3">${v[0]}</span><p class="para t">${v[1]}</p><div class="btns"><span class="b gh fxb">${v[2]}</span><span class="b fxb">${v[3]}</span></div>`, dk));
-
-add("sr", "Skimmable", ["size", "lh", "wght"], { size: 14, lh: 1.45 }, [
-  ["harbourtrust.example › history", "The terminal clock, 1921 to today", "Built for the first steam ferries, the clock stopped in 1987 and was repaired by a volunteer three decades later."],
-  ["millbakery.example › about", "Open from midnight since 1984", "A family bakery that lights its ovens at eleven and sells the first loaves to the night shift."]
-], (v, dk) => panel(`<span class="fx mut">${v[0]}</span><span class="h3 link">${v[1]}</span><p class="desc t">${v[2]}</p>`, dk));
 
 
-add("note", "Lock-screen clear", ["size", "lh", "wght"], { size: 15, lh: 1.35 }, [
-  ["Messages", "Ines", "Running ten minutes late. Order me a flat white?"],
-  ["Calendar", "Design review in 15 minutes", "Room 4. Bring the latest build and the open questions."],
-  ["Bank", "Payment received", "£240.00 from Harbour Trust arrived in your current account."]
-], (v, dk) => panel(`<div class="split"><span class="fx mut">${v[0]}</span><span class="fx mut">now</span></div><span class="h3">${v[1]}</span><p class="para t">${v[2]}</p>`, dk));
 
-add("segc", "Three choices, one glance", ["size", "wght", "ls"], { size: 13, lh: 1.2, wght: 550 }, [
-  ["Day", "Week", "Month"], ["All", "Unread", "Flagged"]
-], (v, dk) => panel(`<div class="segc">${v.map((x, i) => `<span class="t${i === 1 ? " on" : ""}">${x}</span>`).join("")}</div>${mini("money")}`, dk));
 
-add("nav", "An anchoring title", ["size", "wght", "ls"], { size: 30, lh: 1.1, wght: 720, ls: -.015 }, [
-  "Library", "Settings"
-], (v, dk) => phone(`<p class="eh t">${v}</p><div>${mini(v === "Library" ? "music" : "settings")}</div>`, dk), { spec: { size: { min: 14, max: 48, step: 1 } } });
 
-add("price", "Scannable benefits", ["size", "lh", "wght"], { size: 14, lh: 1.5 }, [
-  ["Studio", "£12", ["Unlimited projects", "Shared libraries", "Version history for a year"]],
-  ["Team", "£29", ["Everything in Studio", "Roles and permissions", "Priority support"]]
-], (v, dk) => panel(`<span class="fx mut">${v[0]}</span><span class="price">${v[1]}<small> / month</small></span><div>${v[2].map(x => `<div class="li t">${x}</div>`).join("")}</div>`, dk));
 
-add("stat", "Quiet labels", ["size", "wght", "ls"], { size: 12, lh: 1.3, wght: 500, ls: .01 }, [
-  [["4,812", "Steps today"], ["6.4 km", "Distance"], ["41 min", "Active time"], ["7 h 20", "Sleep"]],
-  [["£1,204", "Spent this month"], ["£296", "Left to spend"], ["12", "Subscriptions"], ["3", "Bills due"]],
-  [["128", "Open tickets"], ["2 h 14", "Median reply"], ["94%", "Resolved"], ["17", "Waiting on us"]]
-], (v, dk) => panel(`<div class="tiles">${v.map(x => `<div class="tile"><span class="num">${x[0]}</span><span class="desc t">${x[1]}</span></div>`).join("")}</div>`, dk),
-  { spec: { ls: { tol: .012 } } });
 
-add("cmt", "A readable comment", ["size", "lh", "ls", "wght"], { size: 15, lh: 1.45 }, [
-  ["Ines R.", "The new export is much faster, but it drops the column order I set. Could it remember the last layout?"],
-  ["Tomas K.", "Stayed four nights. The room was quiet and the breakfast generous. The lift is slow, so ask for a low floor."],
-  ["Priya S.", "I like the direction. The second option reads more clearly on a phone, though the button feels a little small."]
-], (v, dk) => panel(`<div class="split"><span class="h3">${v[0]}</span><span class="fx mut">2 days ago</span></div><p class="para t">${v[1]}</p>`, dk));
 
-add("alert", "A warning, not an alarm", ["size", "lh", "wght"], { size: 14, lh: 1.4, wght: 450 }, [
-  "Your trial ends in three days. Add a payment method to keep your projects.",
-  "We could not reach the server. Your changes are saved on this device.",
-  "This link expires tomorrow. Anyone who has it can still view the file until then."
-], (v, dk) => panel(`<div>${mini("team", 2)}</div><div class="alert t"><i class="adot"></i><span>${v}</span></div>`, dk));
 
-add("todo", "A tickable list", ["size", "wght", "ls"], { size: 16, lh: 1.3 }, [
-  [["Book train tickets", 1], ["Renew passport", 0], ["Water the plants", 0], ["Call the landlord", 0]],
-  [["Oat milk", 1], ["Tomatoes", 1], ["Bread flour", 0], ["Washing-up liquid", 0]]
-], (v, dk) => phone(`<div>${v.map(x => `<div class="mi t"><span class="cb${x[1] ? " on" : ""}"></span><span class="gr${x[1] ? " done" : ""}">${x[0]}</span></div>`).join("")}</div>`, dk));
 
-add("quote", "A quote that breathes", ["size", "lh", "wght"], { size: 22, lh: 1.3 }, [
-  ["The details are not the details. They make the design.", "Charles Eames"],
-  ["Have nothing in your house that you do not know to be useful, or believe to be beautiful.", "William Morris"]
-], (v, dk) => panel(`<p class="para t">${v[0]}</p><span class="fx mut">${v[1]}</span>`, dk), { spec: { size: { min: 12, max: 40, step: 1 } } });
 
-add("inbox", "Triage in seconds", ["size", "lh", "ls", "wght"], { size: 14, lh: 1.4 }, [
-  ["Inbox", [["Harbour Trust", "09:12", "Your receipt for March"], ["Ines Romero", "08:47", "Re: Saturday, the 9:40 train"], ["Mill Lane Bakery", "Tue", "Your order is ready to collect"]]],
-  ["Inbox", [["Design weekly", "10:30", "Five things about variable fonts"], ["Tomas Keller", "09:58", "Notes from the review"], ["City Library", "Mon", "Two books are due on Friday", 1]]]
-], (v, dk) => phone(`<h2>${v[0]}</h2><div>${rows(v[1])}</div>`, dk));
 
-add("play", "Readable mid-run", ["size", "wght", "ls"], { size: 18, lh: 1.25, wght: 650, ls: -.005 }, [
-  ["Low Tide", "The Harbour Lights", "#c9d7e8"], ["Paper Boats", "Ines and the Signal", "#e8d9c4"]
-], (v, dk) => panel(`<div class="img sq" style="background:${v[2]}"></div><div><p class="eh t">${v[0]}</p><span class="fx mut">${v[1]}</span></div><div class="sk" style="width:100%;height:4px"></div>`, dk));
 
-add("onb", "A welcome worth reading", ["size", "lh", "wght"], { size: 16, lh: 1.5 }, [
-  ["Plan the week in one place", "Add tasks as they come up, drag them onto a day, and see what fits before you promise anything."],
-  ["Split bills without the maths", "Add what each person paid. We work out who owes what and send one tidy summary."]
-], (v, dk) => phone(`<div class="orb">${ico("cal")}</div><h2>${v[0]}</h2><p class="para t">${v[1]}</p><span class="b fxb full">Get started</span>`, dk));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /* ---------- rich specimens: real content, modelled on well-made product UI ---------- */
-const AVC = ["#7a6ff0", "#e0679a", "#2f9e8f", "#e48a3a", "#4a7fe0", "#9a6bd6", "#3aa35b", "#d4544a"];
-const avatar = (name, i, cls) => `<i class="av ${cls || ""}" style="background:${AVC[i % AVC.length]}">${name.split(" ").map(w => w[0]).join("").slice(0, 2)}</i>`;
 const ICON = {
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', swap: '<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>',
   home: '<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>', search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', lib: '<path d="M5 4v16M10 4v16M15 5l4 15"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
@@ -250,77 +124,14 @@ const ICON = {
 const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const rich = (inner, dk, cls) => `<div class="rc ui${dk ? " dk" : ""} ${cls || ""}">${inner}</div>`;
 // Realistic context for components that sit inside a screen, instead of grey placeholder bars.
-const MINI = {
-  mail: [["Harbour Trust", "Your receipt for March", "09:12"], ["Ines Romero", "Re: Saturday, the 9:40 train", "08:47"], ["Mill Lane Bakery", "Your order is ready", "Tue"]],
-  music: [["Low Tide", "The Harbour Lights · 12 songs", "38 min"], ["Paper Boats", "Ines and the Signal · 9 songs", "31 min"], ["Night Ferry", "Mixed by Tomas · 20 songs", "1 h 12"]],
-  money: [["Groceries", "Mill Lane Market", "−£42.18"], ["Salary", "Harbour Trust", "+£2,840.00"], ["Transport", "City Rail", "−£6.40"]],
-  team: [["Ines Romero", "Design lead", "Online"], ["Tomas Keller", "Engineering", "Away"], ["Priya Shah", "Research", "Online"]],
-  settings: [["Wi-Fi", "Harbour Home 5G", "On"], ["Bluetooth", "Two devices connected", "On"], ["Notifications", "Quiet from 22:00", "›"]]
-};
-const MINI_ICON = { settings: [["wifi", "#2f8fd8"], ["bt", "#3b6fe0"], ["bell", "#e2533c"]], money: [["bag", "#e2683c"], ["data", "#2e9d6e"], ["tram", "#6f5bd9"]] };
-const COVERS = ["linear-gradient(135deg,#ff9a5a,#d6336c)", "linear-gradient(135deg,#7dd3c0,#2a6fdb)", "linear-gradient(135deg,#2b2d42,#8d99ae)"];
-const mini = (k, n) => MINI[k].slice(0, n || 3).map((r, i) => `<div class="mrow">${MINI_ICON[k] ? ii(MINI_ICON[k][i][0], MINI_ICON[k][i][1]) : k === "music" ? `<i class="av" style="background:${COVERS[i]}"></i>` : avatar(r[0], i + k.length, "rd")}<div class="tx"><b>${r[0]}</b><span>${r[1]}</span></div><span class="sd">${r[2]}</span></div>`).join("");
-const sparkline = (pts, col) => { const w = 300, h = 70, mx = Math.max(...pts), mn = Math.min(...pts), X = i => i / (pts.length - 1) * w, Y = v => 6 + (1 - (v - mn) / (mx - mn || 1)) * (h - 14);
-  const d = pts.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(""), id = "g" + Math.random().toString(36).slice(2, 7);
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".18"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w} ${h}L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="${X(pts.length - 1)}" cy="${Y(pts[pts.length - 1])}" r="3.5" fill="${col}"/></svg>`; };
 
-add("goal", "A figure that leads", ["size", "wght", "ls"], { size: 40, lh: 1.1, wght: 600 }, [
-  ["Kyoto in April", "¥412,000", "of ¥600,000", 69, [["Mar 28", "Round-up from coffee", "+¥640"], ["Mar 25", "Monthly transfer", "+¥40,000"]], "#d9485f"],
-  ["New bike", "£1,180", "of £1,650", 72, [["12 Feb", "Sold the old wheels", "+£95"], ["1 Feb", "Monthly transfer", "+£120"]], "#1c7c6c"]
-], (v, dk) => rich(`<div class="g-head"><span class="g-ic" style="background:${v[5]}">${ico("flag")}</span><div><b class="g-name">${v[0]}</b><span class="mut g-sub">Savings goal</span></div><span class="g-more">${ico("more")}</span></div>
-  <div><p class="fig t">${v[1]}</p><span class="mut g-of">${v[2]}</span></div>
-  <div class="g-track"><i style="width:${v[3]}%;background:${v[5]}"></i>${Array.from({ length: 9 }, (_, i) => `<b style="left:${(i + 1) * 10}%"></b>`).join("")}</div>
-  <div class="g-list">${v[4].map(r => `<div><span class="mut">${r[0]}</span><span>${r[1]}</span><span class="g-amt">${r[2]}</span></div>`).join("")}</div>`, dk),
-  { spec: { size: { min: 22, max: 72, step: 1 } } });
 
-add("orders", "Rows you can scan", ["size", "wght", "ls"], { size: 13, lh: 1.3 }, [
-  ["Kiln & Co. orders", [["#4821", "Speckled mug, set of 2", "#c9b79c", "Shipped", 2, "£36.00"], ["#4820", "Ash serving board", "#a98b6a", "Packing", 1, "£54.00"], ["#4819", "Linen napkins", "#c7d0c2", "Shipped", 4, "£28.00"], ["#4818", "Stoneware bowl", "#8fa3b5", "Returned", 1, "£19.50"], ["#4817", "Beeswax candles", "#e9cf8a", "Shipped", 6, "£21.00"], ["#4816", "Olive-wood spoon", "#9b8a5e", "Packing", 3, "£15.75"]]],
-  ["Field Notes Press orders", [["#1203", "Dot-grid notebook", "#d9c9a8", "Shipped", 3, "£24.00"], ["#1202", "Brass pencil", "#c8a24a", "Packing", 1, "£32.00"], ["#1201", "Riso print, harbour", "#e07a5f", "Shipped", 1, "£45.00"], ["#1200", "Canvas pencil roll", "#7d8f74", "Returned", 1, "£18.00"], ["#1199", "Wax seal kit", "#9c3d3d", "Shipped", 2, "£38.00"], ["#1198", "Index cards, 200", "#e8e4da", "Packing", 5, "£12.50"]]]
-], (v, dk) => rich(`<div class="rowx"><span class="ttl">${v[0]}</span><span class="o-tabs"><span class="on">All</span><span>Open</span><span>Returns</span></span></div>
-  <div class="o-tbl">${v[1].map(r => `<div class="o-row t"><span class="mut o-id">${r[0]}</span><span class="o-item"><i style="background:${r[2]}"></i>${r[1]}</span><span class="o-st o-${r[3].toLowerCase()}">${r[3]}</span><span class="mut o-q">× ${r[4]}</span><span class="o-tot">${r[5]}</span></div>`).join("")}</div>`, dk, "wide"), { wide: true });
 
-add("pin", "Keys you can hit", ["size", "wght"], { size: 26, lh: 1.2, wght: 400 }, [
-  ["Locker 214", "Enter your four-digit code", 2], ["Bike dock 07", "Enter the code from your pass", 3]
-], (v, dk) => rich(`<div class="p-top"><span class="p-lock">${ico("lock")}</span><b>${v[0]}</b><span class="mut">${v[1]}</span></div>
-  <div class="p-dots">${[0, 1, 2, 3].map(i => `<i class="${i < v[2] ? "on" : ""}"></i>`).join("")}</div>
-  <div class="p-keys t">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", ico("del")].map(k => `<span class="${k ? "" : "e"}">${k}</span>`).join("")}</div>
-  <span class="p-link">Forgot your code?</span>`, dk, "pinc"), { spec: { size: { min: 12, max: 44, step: 1 } } });
 
-add("week", "An agenda at a glance", ["size", "lh", "wght"], { size: 15, lh: 1.33 }, [
-  ["Week 11", [["Mon", 9], ["Tue", 10], ["Wed", 11, 1], ["Thu", 12], ["Fri", 13]], [["08:30", "Swim, lanes 3–4", "Leisure centre", "#3c8dde"], ["11:00", "Pitch rehearsal", "Room 2 · with Marta", "#e2683c"], ["14:30", "Pick up prints", "Harbour Street", "#5aa469"]]],
-  ["Week 34", [["Mon", 18], ["Tue", 19, 1], ["Wed", 20], ["Thu", 21], ["Fri", 22]], [["07:45", "Train to Porto", "Coach 4, seat 61", "#8a63d2"], ["13:00", "Lunch with Joaquim", "Café Majestic", "#e2683c"], ["17:30", "Studio visit", "Rua das Flores 12", "#3c8dde"]]]
-], (v, dk) => rich(`<div class="rowx"><span class="ttl">${v[0]}</span><span class="w-nav">${ico("left")}${ico("right")}</span></div>
-  <div class="w-days">${v[1].map(d => `<span class="${d[2] ? "on" : ""}"><small>${d[0]}</small>${d[1]}</span>`).join("")}</div>
-  <div class="w-sched">${v[2].map(e => `<div class="w-ev"><span class="mut w-tm">${e[0]}</span><div class="w-blk t" style="--ec:${e[3]}">${e[1]}<span class="w-sub">${e[2]}</span></div></div>`).join("")}</div>`, dk));
 
-add("pass", "Small labels, still clear", ["size", "wght", "ls"], { size: 12.5, lh: 1.3 }, [
-  ["Harbour Air", "OPO", "Porto", "KEF", "Reykjavík", [["Gate", "B14"], ["Seat", "17A"], ["Boards", "06:15"]], "#f2c14e"],
-  ["Northline Rail", "EDB", "Edinburgh", "INV", "Inverness", [["Coach", "C"], ["Seat", "42"], ["Departs", "10:04"]], "#7fc8a9"]
-], (v, dk) => rich(`<div class="bp-top" style="--bp:${v[6]}"><b>${v[0]}</b><span>${ico("plane")}</span></div>
-  <div class="bp-route"><div><b>${v[1]}</b><span class="t mut">${v[2]}</span></div><i></i><div class="r"><b>${v[3]}</b><span class="t mut">${v[4]}</span></div></div>
-  <div class="bp-cut"></div>
-  <div class="trio">${v[5].map(m => `<div><span class="t mut">${m[0]}</span><b>${m[1]}</b></div>`).join("")}</div>
-  <div class="bp-code">${Array.from({ length: 38 }, (_, i) => `<i style="width:${[1, 3, 2, 1, 4, 2][i % 6]}px"></i>`).join("")}</div>`, dk, "bpass"));
 
-add("sleep", "Numbers that sum up", ["size", "wght"], { size: 20, lh: 1.2, wght: 500 }, [
-  ["Last night", "7 h 42 min", "23:18 – 07:04", [[3, 8], [2, 14], [1, 10], [2, 12], [3, 4], [2, 16], [1, 8], [0, 2], [2, 14], [3, 6], [2, 6]], [["1 h 36", "Deep"], ["1 h 58", "REM"], ["12 min", "Awake"]]],
-  ["Sunday", "8 h 05 min", "22:51 – 06:58", [[3, 6], [2, 10], [1, 14], [2, 10], [3, 6], [2, 12], [1, 12], [2, 10], [0, 3], [2, 12], [3, 5]], [["1 h 52", "Deep"], ["2 h 10", "REM"], ["9 min", "Awake"]]]
-], (v, dk) => rich(`<div class="rowx"><span class="lab2">${v[0]}</span><span class="mut" style="font-size:13px">${v[2]}</span></div><div class="s-tot">${v[1]}</div>
-  <div class="s-hyp">${v[3].map(b => `<i class="s${b[0]}" style="flex:${b[1]}"></i>`).join("")}</div>
-  <div class="s-key"><span><i class="s3"></i>Light</span><span><i class="s2"></i>REM</span><span><i class="s1"></i>Deep</span><span><i class="s0"></i>Awake</span></div>
-  <div class="trio">${v[4].map(m => `<div><span class="t">${m[0]}</span><span class="mut" style="font-size:13px">${m[1]}</span></div>`).join("")}</div>`, dk), { spec: { size: { min: 12, max: 36, step: .5 } } });
 
-add("recipe", "Caps that stay readable", ["size", "wght", "ls"], { size: 12, lh: 1.2, wght: 500, ls: .05 }, [
-  ["Charred leeks with romesco", "#e8a33d", [["Prep", "15 min"], ["Cook", "25 min"], ["Serves", "4"]], ["4 leeks, halved", "2 roasted peppers", "60 g toasted almonds", "1 tbsp sherry vinegar"]],
-  ["Miso butter mushrooms", "#8c6a43", [["Prep", "10 min"], ["Cook", "12 min"], ["Serves", "2"]], ["400 g mixed mushrooms", "2 tbsp white miso", "30 g butter", "Spring onions to finish"]]
-], (v, dk) => rich(`<div class="rc-hero" style="--rh:${v[1]}"><i></i><i></i><i></i></div><b class="rc-name">${v[0]}</b>
-  <div class="rc-meta">${v[2].map(m => `<div><span class="k t">${m[0]}</span><b>${m[1]}</b></div>`).join("")}</div>
-  <div class="rc-ing">${v[3].map(x => `<span>${x}</span>`).join("")}</div>`, dk), { spec: { ls: { tol: .02, zero: .11 } } });
 
-add("trains", "Readable on the wrist", ["size", "wght"], { size: 13, lh: 1.2, wght: 600 }, [
-  ["Harbour St", [["12", "Eastgate", "2", "#e2683c"], ["N4", "Fernhill", "6", "#3c8dde"], ["7", "Old Quay", "11", "#5aa469"]]],
-  ["Central", [["R2", "Airport", "1", "#8a63d2"], ["9", "Marlow Jct", "8", "#e2683c"], ["S1", "Riverside", "14", "#d0a21f"]]]
-], v => `<div class="wt"><div class="wt-h"><span>${v[0]}</span><span>${ico("tram")}</span></div>${v[1].map(r => `<div class="wt-r"><span class="wt-b" style="background:${r[3]}">${r[0]}</span><span class="t">${r[1]}</span><b>${r[2]}<small>min</small></b></div>`).join("")}</div>`);
 
 
 /* ---------- the everyday components, rebuilt as parts of real products ---------- */
@@ -340,60 +151,6 @@ Object.assign(ICON, {
   down2: '<path d="M12 4v12M6 10l6 6 6-6M5 20h14"/>', fire: '<path d="M12 21c4 0 6.5-2.6 6.5-6.3 0-4.2-3.5-6-4.5-10.2C11.5 7 9.2 8.6 9.2 11.4 8 10.6 7.5 9.4 7.5 8.6 6 10.3 5.5 12.6 5.5 14.7 5.5 18.4 8 21 12 21z"/>'
 });
 const toggle = on => `<span class="x-tg${on ? " on" : ""}"><i></i></span>`;
-const ii = (n, c) => `<span class="x-ii" style="background:${c}">${ico(n)}</span>`;
-const sheetTop = (back, right) => `<div class="x-bar"><span class="x-back">${ico("left")}${back}</span>${right || ""}</div>`;
-const PAINT = ["#ffd9c7", "#d7e8ff", "#e3f3d8", "#f3dcf5", "#fff0bf"];
-const RENDER = {
-  list: (v, dk) => rich(`<div class="rowx"><div><b class="x-h">${v[0]}</b><span class="mut x-sm">${v[0] === "Today" ? "Three things left" : '<i class="x-live"></i>Live times'}</span></div><span class="x-chip">${ico(v[0] === "Flights" ? "plane" : v[0] === "Today" ? "cal" : "tram")}${v[0] === "Flights" ? "Terminal 1" : v[0] === "Today" ? "Thursday" : "Harbour St"}</span></div>
-    <div>${v[1].map((r, i) => `<div class="x-dep">${v[0] === "Today" ? `<span class="x-line x-tdy">${ii(["cal", "chat", "help"][i], ["#3c8dde", "#e2683c", "#5aa469"][i])}</span>` : `<span class="x-line" style="background:${["#e2683c", "#3c8dde", "#5aa469"][i]}">${(v[0] === "Flights" ? ["TP", "FI", "AF"] : ["12", "N4", "7"])[i]}</span>`}<div class="row t"><span>${r[0]}</span><span class="tm">${r[1]}</span><span class="st${r[3] ? " late" : ""}">${r[2]}</span></div></div>`).join("")}</div>`, dk),
-  inbox: (v, dk) => rich(`<div class="rowx"><b class="x-h">${v[0]}</b><span class="x-search">${ico("search")}Search mail</span></div>
-    <div>${v[1].map((r, i) => `<div class="x-mail">${avatar(r[0], i + 2, "rd")}<div class="row t"><span>${r[0]}</span><span class="tm">${r[1]}</span><span class="st${r[3] ? " late" : ""}">${r[2]}</span></div>${i < 2 ? '<i class="x-unread"></i>' : ""}</div>`).join("")}</div>`, dk),
-  para: (v, dk) => rich(`${sheetTop("Settings")}<b class="x-h">${v[0]}</b>
-    <div class="x-set">${ii({ "Quiet hours": "moon", Location: "pin", Backups: "folder" }[v[0]] || "gear", { "Quiet hours": "#6f5bd9", Location: "#2f8fd8", Backups: "#2e9d6e" }[v[0]] || "#888")}<span>${v[0]}</span>${toggle(1)}</div>
-    <p class="para t">${v[1]}</p>`, dk),
-  chat: (v, dk) => rich(`<div class="x-chathd">${ico("left")}${avatar(v[0][1] ? "Me" : "Ines Romero", 1, "rd")}<div><b>Ines</b><span class="mut x-sm">Active now</span></div></div>
-    <div class="chat">${v.map(m => `<div class="bub${m[1] ? " me" : ""} t">${m[0]}</div>`).join("")}</div>
-    <div class="x-compose"><span>Message</span>${ico("mic")}<i>${ico("send")}</i></div>`, dk),
-  field: (v, dk) => rich(`<b class="x-h">${/pass/i.test(v[0]) ? "Create your account" : /mail/i.test(v[0]) ? "Where should we write?" : "Payment details"}</b>
-    <div class="x-fld"><span class="lab">${v[0]}</span><div class="inp${v[3] ? " bad" : ""}">${v[1]}${/pass/i.test(v[0]) ? ico("eye") : ""}</div><p class="help${v[3] ? " err" : ""} t">${v[2]}</p></div>
-    <span class="x-btn off">Continue</span>`, dk),
-  btn: (v, dk) => rich(`<div class="x-doc"><span class="x-thumb" style="background:${PAINT[v[0].length % 5]}"></span><div><b>${/draft/.test(v[0]) ? "Spring newsletter" : /basket/.test(v[0]) ? "Your basket" : "Display settings"}</b><span class="mut x-sm">Edited 4 minutes ago</span></div></div>
-    <p class="fx">${v[0]}</p><div class="btns"><span class="b gh t">${v[1]}</span><span class="b t">${v[2]}</span></div>`, dk),
-  prod: (v, dk) => rich(`<div class="x-art" style="background:${v[3]}">${{ "Enamel mug": '<svg viewBox="0 0 120 90"><rect x="34" y="22" width="44" height="52" rx="6" fill="#fff" opacity=".92"/><path d="M78 34h8a10 10 0 0 1 0 20h-8" stroke="#fff" stroke-width="7" fill="none" opacity=".92"/><g fill="#5b6b7d" opacity=".45"><circle cx="45" cy="36" r="1.6"/><circle cx="62" cy="44" r="1.6"/><circle cx="51" cy="58" r="1.6"/><circle cx="68" cy="62" r="1.6"/></g></svg>',
-      "Desk lamp": '<svg viewBox="0 0 120 90"><path d="M40 80h40" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M60 78V44l18-16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M70 18l22 8-12 16z" fill="#fff"/></svg>',
-      "Canvas tote": '<svg viewBox="0 0 120 90"><path d="M48 32a12 12 0 0 1 24 0" stroke="#fff" stroke-width="5" fill="none"/><path d="M34 32h52l-4 50H38z" fill="#fff" opacity=".92"/></svg>' }[v[0]] || ""}<span class="x-fav">${ico("heart")}</span></div>
-    <div class="split"><span class="h3">${v[0]}</span><span class="h3">${v[1]}</span></div><span class="x-rate">${ico("star")}4.8 <span class="mut">· 212 reviews</span></span><p class="desc t">${v[2]}</p>
-    <div class="rowx"><span class="x-sw"><i style="background:${v[3]}"></i><i style="background:#2f3640"></i><i style="background:#e9e2d4"></i></span><span class="x-btn">${ico("bag")}Add</span></div>`, dk),
-  tbl: (v, dk) => rich(`<div class="x-rcpt"><span class="mut x-sm">${/Order/.test(v[0]) ? "Kiln &amp; Co. · 14 March" : /Storage/.test(v[0]) ? "This phone · 100 GB" : "Budget · March"}</span><b class="x-h">${v[0]}</b>
-    ${/Storage/.test(v[0]) ? `<div class="x-stack"><i style="flex:48;background:#2f8fd8"></i><i style="flex:7;background:#e2683c"></i><i style="flex:3;background:#5aa469"></i><i style="flex:42"></i></div>` : ""}
-    <div>${v[1].map(r => `<div class="tr t"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")}</div></div>`, dk),
-  empty: (v, dk) => rich(`<div class="x-empty"><div class="x-halo">${ico(/messages/.test(v[0]) ? "chat" : /saved/.test(v[0]) ? "bookmark" : "check")}</div><p class="eh t">${v[0]}</p><p class="fx mut">${v[1]}</p><span class="x-btn">${/messages/.test(v[0]) ? "Start a conversation" : /saved/.test(v[0]) ? "Browse articles" : "View completed"}</span></div>`, dk),
-  menu: (v, dk) => rich(`<b class="x-h">Settings</b><div class="x-prof">${avatar("Ines Romero", 3, "rd")}<div><b>Ines Romero</b><span class="mut x-sm">ines@harbour.example</span></div>${ico("right")}</div>
-    <div class="x-grp">${v.map((x, i) => `<div class="mi t">${ii(({ Account: "user", Notifications: "bell", Appearance: "sun", Privacy: "lock", Help: "help", "Wi-Fi": "wifi", Bluetooth: "bt", "Mobile data": "data", Battery: "bat", Storage: "disk" })[x], ["#2f8fd8", "#e2683c", "#6f5bd9", "#2e9d6e", "#8a8f98"][i])}<span class="gr">${x}</span><span class="chev">›</span></div>`).join("")}</div>`, dk),
-  tip: (v, dk) => rich(`<div class="x-tipzone"><div class="tip t">${v}</div><div class="x-tools">${(/Pin/.test(v) ? ["pinI", "copy", "bell", "more"] : ["down2", "sheet", "copy", "more"]).map((n, i) => `<span class="${i ? "" : "on"}">${ico(n)}</span>`).join("")}</div></div>`, dk),
-  chip: (v, dk) => rich(`<b class="x-h">${/Voice/.test(v[0][0]) ? "What's new" : "Plans"}</b><div>${v.map((x, i) => `<div class="mi">${ii(["mic", "folder", "map", "user", "star", "fire"][i + (/Voice/.test(v[0][0]) ? 0 : 3)], ["#e2683c", "#2f8fd8", "#2e9d6e"][i])}<span class="fx gr">${x[0]}</span><span class="chip t">${x[1]}</span></div>`).join("")}</div>`, dk),
-  art: (v, dk) => `<div class="article ui${dk ? " dk" : ""}"><div class="x-read"><span>${ico("left")}Today</span><span class="x-ricons">${ico("aa")}${ico("bookmark")}</span></div><i class="x-prog"></i><span class="x-kick">Local · 6 min read</span><h2>${v[0]}</h2><p class="para t">${v[1]}</p></div>`,
-  dlg: (v, dk) => `<div class="x-dim ui${dk ? " dk" : ""}"><div class="x-under">${mini("mail")}</div><div class="x-modal"><span class="h3">${v[0]}</span><p class="para t">${v[1]}</p><div class="btns"><span class="b gh fxb">${v[2]}</span><span class="b fxb x-danger">${v[3]}</span></div></div></div>`,
-  sr: (v, dk) => rich(`<div class="x-search big">${ico("search")}<span>${/clock/.test(v[1]) ? "harbour clock history" : "bakery open at midnight"}</span></div>
-    <div class="x-res"><div class="x-site"><span class="x-fi" style="background:${/harbour/.test(v[0]) ? "#2f8fd8" : "#e2683c"}">${v[0][0].toUpperCase()}</span><span class="fx mut">${v[0]}</span></div><span class="h3 link">${v[1]}</span><p class="desc t">${v[2]}</p></div>
-    <div class="x-res faint"><div class="x-site"><span class="x-fi" style="background:#5aa469">W</span><span class="fx mut">wiki.example › ${/clock/.test(v[1]) ? "Harbour_Terminal" : "Mill_Lane"}</span></div><span class="h3 link">${/clock/.test(v[1]) ? "Harbour Terminal" : "Mill Lane"}</span></div>`, dk),
-  note: (v, dk) => `<div class="x-lock"><div class="x-time">07:12<small>Thursday 4 December</small></div><div class="x-ntf ui${dk ? " dk" : ""}"><div class="split"><span class="x-app">${ii({ Messages: "chat", Calendar: "cal", Bank: "data" }[v[0]], { Messages: "#2e9d6e", Calendar: "#e2683c", Bank: "#2f8fd8" }[v[0]])}${v[0]}</span><span class="fx mut">now</span></div><span class="h3">${v[1]}</span><p class="para t">${v[2]}</p></div><div class="x-ntf ui ghost${dk ? " dk" : ""}"></div></div>`,
-  price: (v, dk) => rich(`<div class="rowx"><span class="x-plan">${v[0]}</span>${v[0] === "Team" ? '<span class="x-chip hot">Best for 3+</span>' : ""}</div><span class="price">${v[1]}<small> / month</small></span>
-    <div>${v[2].map(x => `<div class="li t x-li">${ico("check")}${x}</div>`).join("")}</div><span class="x-btn full">Choose ${v[0]}</span>`, dk),
-  stat: (v, dk) => rich(`<div class="rowx"><b class="x-h">${/Steps/.test(v[0][1]) ? "Today" : /Spent/.test(v[0][1]) ? "This month" : "Support"}</b><span class="x-chip">${ico("cal")}Live</span></div><div class="tiles">${v.map((x, i) => `<div class="tile" style="background:${PAINT[i]}"><span class="num">${x[0]}</span><span class="desc t">${x[1]}</span><span class="x-mini">${[3, 5, 4, 7, 6, 8, 7].map((h, j) => `<i style="height:${(h + i * j) % 9 + 3}px"></i>`).join("")}</span></div>`).join("")}</div>`, dk),
-  cmt: (v, dk) => rich(`<div class="x-rv">${avatar(v[0], v[0].length, "rd")}<div><b>${v[0]}</b><span class="x-stars">${Array.from({ length: 5 }, (_, i) => `<i class="${i < 4 + (v[0].length % 2) ? "on" : ""}">${ico("star")}</i>`).join("")}<span class="mut x-sm">2 days ago</span></span></div></div>
-    <p class="para t">${v[1]}</p><div class="x-help"><span>Helpful · 14</span><span>Reply</span></div>`, dk),
-  todo: (v, dk) => { const d = v.filter(x => x[1]).length; return rich(`<div class="rowx"><div><b class="x-h">${/train/.test(v[0][0]) ? "Before Friday" : "Shopping"}</b><span class="mut x-sm">${d} of ${v.length} done</span></div><span class="x-ring" style="--p:${d / v.length * 100}"></span></div>
-    <div>${v.map(x => `<div class="mi t"><span class="cb${x[1] ? " on" : ""}">${x[1] ? ico("check") : ""}</span><span class="gr${x[1] ? " done" : ""}">${x[0]}</span></div>`).join("")}</div><span class="x-add">${ico("plus")}Add item</span>`, dk); },
-  quote: (v, dk) => rich(`<span class="x-qm">“</span><p class="para t">${v[0]}</p><div class="x-by"><i></i><span class="fx mut">${v[1]}</span></div>`, dk, "x-quote"),
-  play: (v, dk) => rich(`<div class="rowx x-sm mut play-top"><span>${ico("left")}</span><span>Playing from <b>Evening walk</b></span><span>${ico("more")}</span></div>
-    <div class="x-cover" style="--c1:${v[2]}"><i></i><i></i><i></i></div>
-    <div class="rowx"><div><p class="eh t">${v[0]}</p><span class="fx mut">${v[1]}</span></div><span class="x-heart">${ico("heart")}</span></div>
-    <div class="x-scrub"><i style="width:38%"></i></div><div class="rowx mut x-sm"><span>1:24</span><span>−2:17</span></div>
-    <div class="x-ctrl">${ico("prev")}<i>${ico("play")}</i>${ico("next")}</div>`, dk),
-  onb: (v, dk) => rich(`<div class="x-ill"><i></i><i></i><i></i><i></i></div><div class="x-dots"><i class="on"></i><i></i><i></i></div><h2>${v[0]}</h2><p class="para t">${v[1]}</p><span class="x-btn full">Get started</span><span class="x-skip mut">I already have an account</span>`, dk)
-};
-uiJobs.forEach(j => { const c = j.id.replace(/\d+$/, ""); if (RENDER[c]) j.html = dk => RENDER[c](j.v, dk); });
 
 /* ---------- Material 3 Expressive specimens: 100 screens from everyday apps ---------- */
 Object.assign(ICON, {
@@ -529,7 +286,6 @@ const stars = n => `<span class="stars">${Array.from({ length: n }, () => ic("st
 
 const ROLE = { dl: [57, 1.12, 400], dm: [45, 1.16, 400], ds: [36, 1.22, 400], hl: [32, 1.25, 400], hm: [28, 1.29, 400], hs: [24, 1.33, 400], tl: [22, 1.27, 400], tm: [16, 1.5, 500], ts: [14, 1.43, 500], bl: [16, 1.5, 400], bm: [14, 1.43, 400], bs: [12, 1.33, 400], ll: [14, 1.43, 500], lm: [12, 1.33, 500] };
 const BRIEF = { dl: "A hero number", dm: "A hero number", ds: "A headline that lands", hl: "A headline that lands", hm: "A title with presence", hs: "A title with presence", tl: "A clear title", tm: "Titles you can scan", ts: "Small titles, still firm", bl: "Easy reading", bm: "Comfortable body text", bs: "Small print, still readable", ll: "Labels you can tap", lm: "Tiny labels, still legible" };
-uiJobs.length = 0;
 let mN = 0;
 // E(category, role, hue, render, options). Role names follow the Material 3 type scale; an "E" suffix is the Expressive emphasized style.
 const E = (cat, role, hue, render, o = {}) => {
@@ -984,7 +740,7 @@ function cardHeightAt(vals) {
   const sp = $("specimen"), c = sp && sp.querySelector(":scope > .m3:not(.cardghost)"); if (!c) return 0;
   const h = document.createElement("div"), k = c.cloneNode(true);
   h.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:" + c.offsetWidth + "px";
-  k.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); k.removeAttribute("id"); k.style.width = "100%"; k.style.height = ""; k.style.marginTop = "";
+  k.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); k.removeAttribute("id"); k.style.width = "100%"; k.style.height = ""; k.style.marginTop = ""; k.style.setProperty("max-height", "none", "important"); /* measure the whole card, not a cut-off one */
   h.appendChild(k); sp.appendChild(h); applyTo(h, S.tpl, vals); const out = k.offsetHeight; h.remove(); return out;
 }
 // A broken setting must not blow the card up. If the starting values make the card more than about 15% taller than the designer's version,
@@ -1061,7 +817,6 @@ function deckSwap() {
   const p = st.parentElement; p.style.setProperty("--d1", DECK[S.q[0]][0]); p.style.setProperty("--d2", DECK[S.q[1]][0]);
 }
 function newRound() {
-  { const rc = $("recap"); if (rc) rc.remove(); document.body.classList.remove("recapping"); }
   deckSwap();
   S.run++; hidePtr();
   const plan = PLAN[S.round], roomy = $("stage").clientWidth >= 600;
@@ -1072,7 +827,7 @@ function newRound() {
   S.tpl = pick(sub.length ? sub : pool); S.seen[S.tpl.id] = 1;
   S.keys = S.tpl.controls;
   S.faults = shuffle(S.keys).slice(0, Math.min(plan.faults, S.keys.length));
-  if (S.round === 0 && S.keys.includes("size")) S.faults = ["size"]; // round one is unmistakable: the text is plainly the wrong size
+  if (S.round === 0 && S.keys.includes("size")) S.faults = ["size"].concat(shuffle(S.keys.filter(k => k !== "size")).slice(0, Math.max(0, plan.faults - 1))); // round one is unmistakable: the text is plainly the wrong size, plus one more setting
   S.start = {}; S.vals = {};
   S.keys.forEach(k => { S.start[k] = S.faults.includes(k) ? breakAxis(k, S.tpl.target[k], plan.push) : S.tpl.target[k]; S.vals[k] = S.start[k]; });
   S.locked = false;
@@ -1106,6 +861,7 @@ function newRound() {
       const bgc = pal ? hs(pal[0]) : [0, 0], best = bgc[1] > .1 ? bgc : pal ? [pal[2], pal[1]].map(hs).reduce((a, k) => k[1] > a[1] ? k : a) : [0, 0];
       if (best[1] > .1) paintPage(best[0], `hsl(${best[0]} 56% 80%)`, dim);
       else {
+        document.documentElement.style.backgroundColor = "#0d0d0d";
         b.style.setProperty("--duo", "#171717"); b.style.setProperty("--duo2", "transparent"); b.style.setProperty("--duo3", "transparent");
         b.style.setProperty("--duo-ink", "#fff"); b.style.setProperty("--duo-light", "#e9e9e6");
         b.style.setProperty("--rim", "rgba(255,255,255,.3)"); b.style.setProperty("--rim-hi", "rgba(255,255,255,.75)");
@@ -1118,15 +874,19 @@ function newRound() {
   $("briefTitle").textContent = S.tpl.title;
   $("seg").hidden = true; document.querySelector(".rail").classList.add("playing");
   $("play").hidden = false; $("result").hidden = true; $("summary").hidden = true;
-  renderControls(); renderPips(); apply(S.vals); sizeStage(); glassBg(); stack(); reflect();
+  renderControls(); apply(S.vals); sizeStage(); glassBg(); stack(); reflect();
 }
 
 // The two frosted sheets behind the current card, standing for the next two rounds. They are siblings of the card, so they can sit behind it,
 // and they are re-placed whenever the card changes size.
 function stack() {
   const sp = $("specimen"), el = sp && sp.querySelector(":scope > .m3:not(.cardghost), :scope > .poster"); if (!el) return;
+  // The sheets behind the card are the rounds still to come, so the pile runs down: two behind until round 3, one behind round 4, none behind the last.
+  const left = ROUNDS - 1 - S.round;
   [[1, 12, 10], [2, 26, 19]].forEach(([n, inset, up]) => {
-    let s = sp.querySelector(":scope > .stk" + n); if (!s) { s = document.createElement("div"); s.className = "stk stk" + n; s.setAttribute("aria-hidden", "true"); sp.appendChild(s); }
+    let s = sp.querySelector(":scope > .stk" + n);
+    if (n > left) { if (s) s.remove(); return; }
+    if (!s) { s = document.createElement("div"); s.className = "stk stk" + n; s.setAttribute("aria-hidden", "true"); sp.appendChild(s); }
     s.style.width = Math.max(0, el.offsetWidth - inset * 2) + "px"; s.style.transform = `translate(${el.offsetLeft + inset}px, ${el.offsetTop - up}px)`;
   });
   if (stack.el !== el && window.ResizeObserver) { if (stack.ro) stack.ro.disconnect(); stack.ro = new ResizeObserver(() => stack()); stack.ro.observe(el); stack.el = el; }
@@ -1134,7 +894,15 @@ function stack() {
 }
 // Reflection, as light only: how strongly the card lights the top edge of the controls sheet depends on how close the sheet is to it.
 // --near goes from 0, when the sheet's top edge is 120px or more below the card, to 1 when it has slid up to the card's bottom edge.
+// The card's panel is pinned to the top while the controls scroll. A panel taller than the window would leave no room for them,
+// so it is allowed to slide up, off the top, until about half the window (at most 380px) is free below it, and it pins there.
+function pinPile() {
+  const pile = document.querySelector(".pile"); if (!pile) return;
+  const vh = innerHeight, t = Math.round(Math.min(0, vh - pile.offsetHeight - Math.min(380, vh * .5)));
+  if (pinPile.t !== t) { pinPile.t = t; pile.style.top = t + "px"; }
+}
 function reflect() {
+  pinPile();
   const sp = $("specimen"), rail = document.querySelector(".rail"), el = sp && sp.querySelector(":scope > .m3:not(.cardghost), :scope > .poster");
   if (!el || !rail) return;
   const gap = rail.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
@@ -1156,6 +924,7 @@ addEventListener("scroll", () => { if (reflect.raf) return; reflect.raf = reques
 function paintPage(h, light, dim) { paintPage.last = [h, light, dim];
   const b = document.body;
   b.style.setProperty("--duo", `hsl(${h} 44% 15%)`);
+  document.documentElement.style.backgroundColor = `hsl(${h} 44% 8%)`; // what shows if the page is pulled past its end: the page's own dark colour, never a different one
   b.style.setProperty("--duo2", `hsl(${(h + 8) % 360} 50% 21% / .7)`);
   b.style.setProperty("--duo3", `hsl(${(h + 352) % 360} 48% 8% / .85)`);
   b.style.setProperty("--duo-ink", `color-mix(in srgb, ${light} 52%, #fff)`); b.style.setProperty("--duo-light", light);
@@ -1202,22 +971,39 @@ function glassBg() {
 }
 // On a phone the card panel takes exactly the height left between the header and the controls sheet, measured for this round,
 // so the sheet never covers the card. It is set once per round and does not change while the round is played or corrected.
-const isPhone = () => matchMedia("(min-width: 0px)").matches;
 function sizeStage() {
   const st = $("stage"), sp = $("specimen"); if (!st || !sp) return;
   document.body.classList.add("glass");
   const card = sp.querySelector(":scope > .m3:not(.cardghost)");
-  if (!card || st.classList.contains("sum")) { st.style.removeProperty("height"); return fitCard(); }
+  if (!card || st.classList.contains("sum")) {
+    st.style.removeProperty("height");
+    // A poster gets a panel as tall as itself plus the same padding a screen card has, so it never spills over the logo or the controls.
+    const po = sp.querySelector(":scope > .poster");
+    if (po && !st.classList.contains("sum")) { const c0 = getComputedStyle(st); st.style.setProperty("height", Math.round(po.offsetHeight + parseFloat(c0.paddingTop) + parseFloat(c0.paddingBottom) + parseFloat(getComputedStyle(sp).paddingBottom)) + "px", "important"); }
+    return fitCard();
+  }
   // The panel is sized to the card: the taller of its two measured heights plus 40px above and below, never under 400px so most rounds share one height.
   fitCard.key = null; fitCard();
   // The panel is pinned to the top of the window, so it always leaves at least 150px of the window for the controls to scroll in.
-  const vh = parseFloat(root.style.getPropertyValue("--vh0")) || innerHeight, cap = Math.max(320, vh - 150);
+  const vh = parseFloat(root.style.getPropertyValue("--vh0")) || innerHeight, cap = 4000; /* the card is the point: the panel is as tall as the whole card, and pinPile() decides how much of it stays pinned */
   // Padding above and below the card is read from the styles, so each look can set its own. The glass look hugs the card; the flat look keeps a 400px minimum.
   const cs = getComputedStyle(st), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(getComputedStyle(sp).paddingBottom), floor = document.body.classList.contains("glass") ? 240 : 400;
   st.style.setProperty("height", Math.min(cap, Math.max(Math.min(floor, cap), Math.round(fitCard.box + pad))) + "px", "important");
   fitCard.key = null; fitCard();
 }
 
+// On a phone a slider could only be moved by catching its small handle. Now a touch anywhere along the slider's 48px-tall strip
+// moves the handle to the finger and drags it from there. A mouse keeps the browser's own behaviour.
+function dragAnywhere(inp) {
+  const set = e => {
+    const r = inp.getBoundingClientRect(), tw = 28, f = Math.min(1, Math.max(0, (e.clientX - r.left - tw / 2) / (r.width - tw))), mn = +inp.min, mx = +inp.max, st = +inp.step || 1;
+    const v = Math.min(mx, Math.max(mn, mn + Math.round(f * (mx - mn) / st) * st));
+    if (Math.abs(+inp.value - v) > st / 2) { inp.value = v; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+  };
+  inp.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || inp.disabled) return; try { inp.setPointerCapture(e.pointerId); } catch (x) {} inp._drag = true; set(e); });
+  inp.addEventListener("pointermove", e => { if (inp._drag) set(e); });
+  ["pointerup", "pointercancel"].forEach(t => inp.addEventListener(t, () => { inp._drag = false; }));
+}
 function renderControls() {
   const box = $("controls"); box.innerHTML = ""; box.style.setProperty("--cols", S.keys.length <= 4 ? S.keys.length : 3);
   S.keys.forEach(k => {
@@ -1226,18 +1012,8 @@ function renderControls() {
       <input type="range" class="th-${GLYPH[k]}" id="ax-${k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${S.vals[k]}">`;
     box.appendChild(d);
     d.querySelector("input").addEventListener("input", e => { S.vals[k] = +e.target.value; apply(S.vals); });
+    dragAnywhere(d.querySelector("input"));
   });
-}
-
-function renderPips() {
-  if (!$("pips")) return;
-  $("pips").innerHTML = "";
-  for (let i = 0; i < ROUNDS; i++) {
-    const p = document.createElement("div"); p.className = "pip";
-    if (i < S.scores.length) p.classList.add("done"); else if (i === S.round) p.classList.add("now");
-    $("pips").appendChild(p);
-  }
-  $("total").textContent = S.total;
 }
 
 function grade(n) { return n >= 90 ? { s: "good", t: "Sharp eye", e: "wide" } : n >= 70 ? { s: "trade", t: "Close", e: "open" } : n >= 40 ? { s: "off", t: "Getting there", e: "half" } : { s: "off", t: "Off the mark", e: "shut" }; }
@@ -1263,7 +1039,7 @@ function lock() {
   const gain = S.keys.map(k => err0[k] > 0 ? Math.max(0, 1 - err1[k] / err0[k]) : 1 - err1[k]);
   S.scores.push(score); S.total += score;
   { const w = S.keys.filter(k => per[k] < 1).sort((a, b) => per[a] - per[b])[0];
-    S.log.push({ el: snapCard(), page: paintPage.last, tpl: S.tpl, dark: S.dark, vals: Object.assign({}, S.vals), score, per: S.keys.map(k => per[k]), gain, keys: S.keys.slice(), faults: S.faults.slice(), col: S.cur != null ? DECK[S.cur][0] : "#8c96fb", worst: w ? `${CTL[w].name} ${CTL[w].fmt(S.vals[w])} → ${CTL[w].fmt(T[w])}` : "", tone: w ? tone(per[w]) : tone(1) }); }
+    S.log.push({ page: paintPage.last, tpl: S.tpl, dark: S.dark, vals: Object.assign({}, S.vals), score, per: S.keys.map(k => per[k]), gain, keys: S.keys.slice(), faults: S.faults.slice(), col: S.cur != null ? DECK[S.cur][0] : "#8c96fb", worst: w ? `${CTL[w].name} ${CTL[w].fmt(S.vals[w])} → ${CTL[w].fmt(T[w])}` : "", tone: w ? tone(per[w]) : tone(1) }); }
 
   $("play").hidden = true; $("result").hidden = false; document.querySelector(".rail").classList.remove("playing");
   const g = grade(score);
@@ -1285,7 +1061,7 @@ function lock() {
   const lines = worst ? [S.vals[worst] < T[worst] ? SAY[S.tpl.kind][worst].low : SAY[S.tpl.kind][worst].high] : [];
   why.hidden = true; $("reason").textContent = lines[0] || "";
 
-  $("next").textContent = S.round + 1 < ROUNDS ? "Next" : "Result";
+  $("next").textContent = S.round + 1 < ROUNDS ? "Next" : "Result"; $("next").setAttribute("aria-label", S.round + 1 < ROUNDS ? "Next card" : "See your result"); // the button shows only an arrow, so its name is spoken, not shown
 
   S.note = worst ? { text: NOTE[worst][S.vals[worst] < T[worst] ? 0 : 1], tone: tone(per[worst]) } : null;
   root.style.setProperty("--score-w", 100); $("score").textContent = "0";
@@ -1345,7 +1121,9 @@ function correct(score) {
   const T = S.tpl.target, run = ++S.run, cur = Object.assign({}, S.vals);
   const steps = S.keys.filter(k => Math.abs(S.vals[k] - T[k]) > spec(k).step / 2);
   const ax = $("axes"), ctx = "";
-  $("seg").hidden = true; apply(cur); if (score == null) annotate(false);
+  // The first run-through after Lock keeps the tabs hidden until it ends. A replay keeps them on screen (just not tappable), so they do not blink out under the finger.
+  if (score != null) $("seg").hidden = true; else $("seg").classList.add("busy");
+  apply(cur); if (score == null) annotate(false);
   // The correction is performed on the screen itself, where the player is looking: the text is selected like an object in a design tool,
   // a cursor takes hold of its corner, and a small box under the cursor says what is changing. The slider handles follow quietly.
   const rowOf = k => ax.querySelector(`.axrow[data-k="${k}"]`), dotOf = k => rowOf(k) && rowOf(k).querySelector(".you");
@@ -1377,8 +1155,8 @@ function correct(score) {
     over = true; ptr.classList.remove("on", "down"); sel.classList.remove("on");
     if (run !== S.run) return;
     marks(null); ax.classList.remove("stepping"); ax.querySelectorAll(".axrow").forEach(r => r.classList.remove("on"));
-    $("ctxLabel").textContent = ctx; $("ctxLabel").classList.remove("mk"); $("seg").hidden = false; show("des");
-    if (score != null) { $("score").textContent = score; root.style.setProperty("--score-w", 100 + score * 9); renderPips(); cheer(score); }
+    $("ctxLabel").textContent = ctx; $("ctxLabel").classList.remove("mk"); $("seg").hidden = false; $("seg").classList.remove("busy"); show("des");
+    if (score != null) { $("score").textContent = score; root.style.setProperty("--score-w", 100 + score * 9); cheer(score); }
   };
   if (!steps.length || reduce) return finish();
   ax.classList.add("stepping");
@@ -1424,82 +1202,34 @@ function show(which) {
 }
 
 function next() {
-  S.run++; S.round++; hidePtr();
+  S.run++; S.round++; hidePtr(); marks(null); // also clear the measuring arrow, which could be left on screen if Next was pressed mid-replay
   if (S.round < ROUNDS) return newRound();
   const rank = S.total >= 450 ? "Loupe-grade eye" : S.total >= 375 ? "Sharp eye" : S.total >= 275 ? "Getting sharper" : "Still squinting";
   root.style.setProperty("--score-w", 100 + Math.round(S.total / 500 * 900));
   $("ctxLabel").textContent = ""; $("seg").hidden = true;
   S.note = null; annotate(false);
-  // The last screen: one total, and a small grid. Each column is a setting (size, line height and so on) and each row is one card of the session, first card at the top.
-  // A shape is as bright as the share of that setting's starting error the player removed on that card: dim for none, full colour for all of it.
-  // A small grey dot means the setting was not in play on that card (it was not on the card, or it started right and was left alone).
-  // Each setting has its own shape and colour, so the columns can be told apart without relying on colour. The shapes light up card by card while the total counts up.
-  const best = S.log.reduce((a, r, i) => (a < 0 || r.score >= S.log[a].score ? i : a), -1), snaps = S.log.map(r => r.el);
-  const hasSnaps = snaps.length > 0 && snaps.every(Boolean) && document.body.classList.contains("glass"), ANIM = hasSnaps && !reduce, OFF = ANIM ? (snaps.length - 1) * 200 + 1500 : 0;
+  { const mk = $("marks"); if (mk) mk.remove(); } // the measuring arrow belongs to a round; take it off the last page at once, not with a fade
+  // The last page: the total, one sentence on what to practise, and one row per setting.
+  // A setting's figure is the share of its starting error the player removed, averaged over the cards where that setting was in play
+  // (a setting that was not on a card, or that started right and was left alone, does not count for that card).
+  const best = S.log.reduce((a, r, i) => (a < 0 || r.score >= S.log[a].score ? i : a), -1);
   if (best >= 0 && S.log[best].page) paintPage(...S.log[best].page); // the last page takes the colour of the best-scoring card
-  const FIN = { size: ["Size", "#8c96fb", "star"], lh: ["Height", "#f79ab0", "pill"], ls: ["Spacing", "#fbd84f", "arrow"], wght: ["Weight", "#43ccb4", "hex"], measure: ["Length", "#ffa463", "dash"] };
   const cell = (r, k) => { const j = (r.keys || []).indexOf(k); return j < 0 || !((r.faults || []).includes(k) || r.per[j] < 1) ? null : (r.gain || r.per)[j]; };
-  const fk = Object.keys(FIN).filter(k => S.log.some(r => cell(r, k) != null));
-  const towers = fk.map((k, i) => {
-    const vals = S.log.map(r => cell(r, k));
-    const cells = vals.map((v, row) => v == null ? '<i class="na"></i>' : `<i class="lit" style="--d:${OFF + 450 + row * 90 + i * 50}ms;--k:${Math.round(18 + v * 82)}%"></i>`).join("");
-    const said = vals.map((v, row) => `card ${row + 1} ${v == null ? "not in play" : Math.round(v * 100) + "%"}`).join(", ");
-    return `<div class="fin-col sh-${FIN[k][2]}" style="--rc:${FIN[k][1]}" role="img" aria-label="${CTL[k].name}: ${said}"><div class="fin-grid">${cells}</div><span class="fin-s">${FIN[k][0]}</span></div>`;
-  }).join("");
-  const DW = Math.min(240, innerWidth - 120), deckBox = hasSnaps ? `<div class="fin-deck" id="finDeck" aria-hidden="true" style="width:${DW}px;height:${(snaps.length - 1) * recap.strip() + Math.round(DW * recap.ratio())}px"></div>` : "";
-  $("specimen").innerHTML = `<div class="fin" id="fin" style="--n:${fk.length}">${deckBox}<div class="fin-lab" id="finLab">${rank}</div><div class="fin-big" id="finNum">${reduce ? S.total : 0}</div><div class="fin-of">/ 500</div><div class="fin-bars">${towers}</div></div>`;
+  const fk = ["size", "lh", "ls", "wght", "measure"].filter(k => S.log.some(r => cell(r, k) != null));
+  const means = fk.map(k => { const v = S.log.map(r => cell(r, k)).filter(x => x != null); return v.reduce((a, b) => a + b, 0) / v.length; });
+  const weak = means.length ? means.indexOf(Math.min(...means)) : -1;
+  const take = weak < 0 ? "" : `<p class="fin-take">${means[weak] >= .9 ? "Every setting landed." : `Work on <b>${CTL[fk[weak]].name.toLowerCase()}</b> next.`}</p>`;
+  const rows = fk.map((k, i) => { const pc = Math.round(means[i] * 100); return `<div class="fin-row" role="img" aria-label="${CTL[k].name}: ${pc}% fixed"><i class="glyph g-${GLYPH[k]}"></i><span>${CTL[k].name}</span><span class="fin-pc">${pc}%</span><em><b style="--w:${pc}%;--d:${500 + i * 120}ms"></b></em></div>`; }).join("");
+  $("specimen").innerHTML = `<div class="fin" id="fin" style="--n:${fk.length}"><div class="fin-lab" id="finLab">${rank}</div><div class="fin-big" id="finNum">${reduce ? S.total : 0}</div><div class="fin-of">/ 500</div>${take}<div class="fin-rows">${rows}</div></div>`;
   $("stage").classList.add("sum"); $("stage").classList.remove("tiled"); $("stage").style.removeProperty("height"); // the last screen sizes itself; drop the height set for the round
-  $("stage").style.setProperty("--fin", S.cur != null ? DECK[S.cur][0] : "#86e07a");
-  if (!reduce) setTimeout(() => tween(S.log.length * 90 + 900, e => { const n = $("finNum"); if (n) n.textContent = Math.round(S.total * (recap.skip ? 1 : e)); }), OFF + 350);
-  $("play").hidden = true; $("result").hidden = true; $("summary").hidden = false; $("copyNote").textContent = "";
+  if (!reduce) setTimeout(() => tween(S.log.length * 90 + 900, e => { const n = $("finNum"); if (n) n.textContent = Math.round(S.total * e); }), 350);
+  $("play").hidden = true; $("result").hidden = true; $("summary").hidden = false;
   // A personal record only counts once there are three earlier sessions to beat.
-  const h = hist.load(), pr = h.n >= 3 && S.total > h.best, gain = S.total - h.best, k = dayKey(new Date());
+  const h = hist.load(), pr = h.n >= 3 && S.total > h.best, k = dayKey(new Date());
   h.days[k] = (h.days[k] || 0) + S.total; h.n++; h.best = Math.max(h.best, S.total); hist.save(h);
-  $("review").hidden = true;
   if (pr) $("finLab").textContent = "New PR";
   renderProgress(h);
-  S.resultText = `Type Gym: ${S.total}/500, ${rank}${pr ? ", new PR" : ""}. Rounds: ${S.scores.join(", ")}.`;
-  renderPips();
-  if (hasSnaps) recap(snaps, best, ANIM);
 }
-
-// A still copy of the card as the player locked it, kept for the last page.
-function snapCard() {
-  const c = document.querySelector("#specimen > .m3:not(.cardghost), #specimen > .poster"); if (!c) return null;
-  const r = c.getBoundingClientRect(), g = c.cloneNode(true);
-  g.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); g.removeAttribute("id");
-  applyTo(g, S.tpl, S.vals);
-  return { g, w: r.width, h: r.height, bg: getComputedStyle(c).backgroundColor };
-}
-// Last page: the played cards spring up into a loose stack, then tighten into one block above the score. Without motion they are simply placed.
-function recap(snaps, best, anim) {
-  recap.skip = false;
-  const old = $("recap"); if (old) old.remove();
-  const deck = $("finDeck"); if (!deck) return;
-  const n = snaps.length, W = deck.clientWidth, H = Math.round(W * recap.ratio()), STRIP = recap.strip();
-  const order = snaps.map((_, i) => i).filter(i => i !== best).concat(best >= 0 ? [best] : []); // back to front; the best card is in front
-  const els = order.map(i => { const s = snaps[i], w = document.createElement("div"); w.className = "rc"; Object.assign(w.style, { width: W + "px", height: H + "px", background: s.bg }); Object.assign(s.g.style, { transform: `scale(${W / s.w})`, width: s.w + "px", height: s.h + "px" }); w.appendChild(s.g); return w; });
-  const sc = p => 1 - (n - 1 - p) * .03;
-  const settle = () => {
-    els.forEach((w, p) => { w.style.transition = "none"; w.style.transform = `translate(${W * (1 - sc(p)) / 2}px, ${p * STRIP}px) scale(${sc(p)})`; w.style.opacity = 1; w.style.zIndex = p + 1; deck.appendChild(w); });
-    const o = $("recap"); if (o) o.remove(); document.body.classList.remove("recapping");
-  };
-  if (!anim) return settle();
-  scrollTo(0, 0);
-  const o = document.createElement("div"); o.id = "recap"; o.setAttribute("aria-hidden", "true"); els.forEach(w => o.appendChild(w)); document.body.appendChild(o); document.body.classList.add("recapping");
-  const M = Math.min(1.3, (innerWidth - 48) / W), GAP = 46, top = Math.round((innerHeight - ((n - 1) * GAP + H * M)) / 2);
-  const loose = (p, dy) => { const s = M * sc(p); return `translate(${(innerWidth - W * s) / 2}px, ${top + p * GAP + (dy || 0)}px) scale(${s})`; };
-  els.forEach((w, p) => { w.style.zIndex = p + 1; w.style.transform = loose(p, 120); });
-  void o.offsetWidth;
-  const steps = [], t1 = (n - 1) * 200 + 1150;
-  els.forEach((w, p) => steps.push([p * 200, () => { w.style.opacity = 1; w.style.transform = loose(p); }]));
-  steps.push([t1, () => { const r = deck.getBoundingClientRect(); els.forEach((w, p) => { w.style.transform = `translate(${r.left + scrollX + W * (1 - sc(p)) / 2}px, ${r.top + scrollY + p * STRIP}px) scale(${sc(p)})`; }); }]);
-  steps.push([t1 + 320, () => document.body.classList.remove("recapping")]);
-  steps.push([t1 + 1000, settle]);
-  const timers = steps.map(([t, f]) => setTimeout(f, 60 + t));
-  o.addEventListener("click", () => { timers.forEach(clearTimeout); recap.skip = true; const f = $("fin"), num = $("finNum"); if (f) f.classList.add("skip"); if (num) num.textContent = S.total; settle(); }, { once: true });
-}
-recap.strip = () => (innerWidth < 900 || innerHeight < 960 ? 24 : 32); recap.ratio = () => (innerWidth < 900 || innerHeight < 960 ? .5 : .58); // a tighter block on a phone, so Again stays on screen
 
 // History lives in this browser only. It may be unavailable, so everything works without it.
 let memHist = { days: {}, best: 0, n: 0 };
@@ -1514,33 +1244,14 @@ function renderProgress(h) {
   $("stats").innerHTML = `<span>Best <b>${h.best}</b></span><span>Streak <b>${streak}</b></span>`;
 }
 
-// Slide the top sheet off to review the next round; each round replays its correction once it is on top.
-function peelDeck() {
-  const deck = $("deck"); if (!deck || deck.querySelector(".sliding")) return;
-  const live = [...deck.querySelectorAll(".sheet:not(.gone)")];
-  if (live.length === 1) { deck.querySelectorAll(".sheet").forEach(x => x.classList.remove("gone", "top")); deck.querySelector(".sheet").classList.add("top"); $("review").textContent = "Review rounds"; return; }
-  const top = live[0], nextEl = live[1];
-  const done = () => { top.classList.add("gone"); top.classList.remove("sliding", "top"); };
-  if (reduce) done(); else { top.classList.add("sliding"); setTimeout(done, 360); }
-  nextEl.classList.add("top"); $("review").textContent = live.length === 2 ? "Back to score" : "Next round";
-  const r = S.log[+nextEl.dataset.i]; applyTo(nextEl, r.tpl, r.vals);
-  if (!reduce) setTimeout(() => tween(900, e => { const cur = {}; r.tpl.controls.forEach(k => cur[k] = r.vals[k] + (r.tpl.target[k] - r.vals[k]) * e); applyTo(nextEl, r.tpl, cur); }), 600);
-  else applyTo(nextEl, r.tpl, r.tpl.target);
-}
-
 function restart() { S.round = 0; S.total = 0; S.scores = []; S.log = []; S.prevTpl = null; newRound(); }
 
 $("lock").addEventListener("click", lock);
 $("next").addEventListener("click", next);
 $("again").addEventListener("click", restart);
-$("review").addEventListener("click", peelDeck);
 $("segYou").addEventListener("click", () => show("you"));
 $("segDes").addEventListener("click", () => show("des"));
 $("segRe").addEventListener("click", () => correct(null));
-$("copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(S.resultText); $("copyNote").textContent = "Copied"; }
-  catch (e) { $("copyNote").textContent = S.resultText; }
-});
 
 
 newRound();
