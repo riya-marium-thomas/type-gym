@@ -4,7 +4,7 @@ A game for training your eye for type. Each round shows a real screen or a poste
 
 **Play it:** [riya-marium-thomas.github.io/type-gym](https://riya-marium-thomas.github.io/type-gym/)
 
-<!-- GIF of one round goes here -->
+<img src="media/type-gym-round.gif" width="320" alt="One round of Type Gym: a profile card with its name set too large is fixed with a slider, locked, and corrected to the designer's size">
 
 ## Why I made it
 
