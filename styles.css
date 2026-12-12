@@ -1306,3 +1306,116 @@ input[type=range] { height: 48px; margin: -8px 0; }
 .seg.busy { pointer-events: none; }
 body.glass.duo:not(:has(.stage.sum)) .seg.busy button[aria-pressed="true"] { background: transparent; box-shadow: none; color: color-mix(in srgb, var(--duo-ink, #fff) 90%, transparent); }
 body.glass.duo:not(:has(.stage.sum)) .seg.busy #segRe { color: #fff; background: color-mix(in srgb, var(--duo-ink, #fff) 24%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rim-hi, #fff) 55%, transparent), 0 2px 8px -4px rgba(0,0,0,.5); }
+
+
+/* Last page: the session's cards hanging from a ring. Each card turns about the point where the ring passes through it, near its top edge. */
+.fin-ring { position: relative; width: 100%; align-self: stretch; justify-self: stretch; cursor: pointer; border-radius: 12px; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.fin-ring:focus-visible { outline: 2px solid var(--duo-ink, #fff); outline-offset: 4px; }
+.ring-card { position: absolute; left: 50%; border-radius: 14px; overflow: hidden; box-shadow: 0 16px 36px -18px rgba(0,0,0,.65); will-change: transform; transition: transform .5s cubic-bezier(.22, 1, .36, 1), filter .3s; }
+.ring-card:not(.on) { filter: brightness(.8); }
+.ring-card > * { position: absolute !important; left: 0 !important; top: 0 !important; margin: 0 !important; animation: none !important; transform-origin: 0 0 !important; max-height: none !important; max-width: none !important; translate: none !important; scale: none !important; pointer-events: none; }
+/* the hole punched in each card, and the ring through it */
+.ring-card::after { content: ""; position: absolute; left: 50%; top: 6px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--duo, #111); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+.ring-loop { position: absolute; left: 50%; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--duo-ink, #fff) 88%, transparent); box-sizing: border-box; z-index: 40; pointer-events: none; clip-path: inset(0 0 46% 0); }
+
+/* A card passing over the ring points straight up for a moment; let it show above the panel instead of being cut off at the panel's edge. */
+.stage.sum, .stage.sum #specimen, .stage.sum .fin { overflow: visible !important; }
+
+/* Last page on a wide screen: the ring of cards on the left, the score and settings on the right, side by side.
+   On a phone the two groups are not boxes at all (display: contents), so the page stays one centred column. */
+.fin-side, .fin-main { display: contents; }
+@media (min-width: 900px) {
+  body:has(.stage.sum) .wrap { max-width: 920px; }
+  .stage.sum .fin { display: grid; grid-template-columns: 1fr 1fr; column-gap: 72px; align-items: center; width: 100%; }
+  .fin-side, .fin-main { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .fin-main .fin-rows { width: min(100%, 340px); }
+  body:has(.stage.sum) #summary { width: min(100%, 400px); margin-left: auto; margin-right: auto; }
+}
+
+/* Playing on a wide screen: the controls sit in their own frosted box on the left and the card on the right, side by side.
+   The full-width sheet behind the controls is not used here, and the controls are not faded at a sheet edge, because the box is their surface.
+   Phones and narrow windows keep the single column. */
+@media (min-width: 900px) {
+  body.glass:not(:has(.stage.sum)) .wrap { max-width: 1040px; }
+  body.glass:not(:has(.stage.sum)) main { display: grid; grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); column-gap: 64px; align-items: center; }
+  body.glass:not(:has(.stage.sum)) .pile { grid-column: 2; grid-row: 1; position: static; top: auto !important; }
+  body.glass:not(:has(.stage.sum)) .rail { grid-column: 1; grid-row: 1; -webkit-mask-image: none !important; mask-image: none !important; padding: 32px 28px 28px !important; border-radius: 28px !important; background: color-mix(in srgb, var(--duo-ink, #fff) 7%, rgba(0,0,0,.28)) !important; -webkit-backdrop-filter: blur(34px) saturate(1.4) !important; backdrop-filter: blur(34px) saturate(1.4) !important; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rim, #fff) 50%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--rim, #fff) 14%, transparent), 0 24px 60px -30px rgba(0,0,0,.6) !important; }
+  /* in the box, one slider per row, so each is long enough to drag comfortably */
+  body.glass:not(:has(.stage.sum)) #controls { grid-template-columns: 1fr !important; }
+  /* the pair sits in the middle of the window's height, not at its top */
+  body.glass:not(:has(.stage.sum)) main { flex: 1 1 auto; align-content: center; }
+  body.glass:not(:has(.stage.sum)) #sheetbg { display: none; }
+}
+
+/* The ring of cards: no caption under it. Sideways drags belong to the cards; up-and-down drags still scroll the page. */
+.fin-ring { touch-action: pan-y; margin-bottom: 28px; }
+.ring-card { transition: transform .5s cubic-bezier(.22, 1, .36, 1), filter .3s; }
+
+/* Wide screens while playing: the controls' box needs these to win over the phone layout's rules for the same element. */
+@media (min-width: 900px) {
+  html body.glass:not(:has(.stage.sum)) .wrap main > .rail { margin: 0 !important; padding: 32px 28px 28px !important; border-radius: 28px !important; overflow: hidden; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rim, #fff) 50%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--rim, #fff) 14%, transparent), 0 24px 60px -30px rgba(0,0,0,.6) !important; }
+}
+
+/* Last page: the cards drop in first. The rank, score, settings and buttons wait, then fade in and rise a few pixels into place. */
+.fin-main > *, #summary { transition: opacity .6s ease, transform .6s cubic-bezier(.22, 1, .36, 1); }
+body.finwait .fin-main > *, body.finwait #summary { opacity: 0 !important; transform: translateY(10px); transition: none; }
+.fin-main > :nth-child(2) { transition-delay: .05s; } .fin-main > :nth-child(3) { transition-delay: .1s; } .fin-main > :nth-child(4) { transition-delay: .16s; } .fin-main > :nth-child(5) { transition-delay: .22s; }
+body:not(.finwait) #summary { transition-delay: .3s; }
+@media (prefers-reduced-motion: reduce) { .fin-main > *, #summary { transition: none; } }
+
+/* The pin the cards hang from: a small glass bead, lit from the top left, sitting over the hole in the front card. */
+.ring-loop { width: 22px; height: 22px; margin-left: -11px; border: 0; clip-path: none; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.95) 0, rgba(255,255,255,.55) 16%, color-mix(in srgb, var(--duo-ink, #fff) 34%, transparent) 46%, color-mix(in srgb, var(--duo, #000) 55%, transparent) 100%);
+  -webkit-backdrop-filter: blur(6px) saturate(1.6); backdrop-filter: blur(6px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), inset 0 -4px 6px rgba(0,0,0,.28), 0 5px 10px -2px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.4); }
+.ring-card::after { display: none; }
+
+/* Intro, calmer: the three shapes simply fade up as each setting resolves. No bounce, no change of caption or colour. */
+#intro .reps.shapes i { transition: opacity .7s ease; }
+#intro .reps.shapes i.on { transform: none; }
+
+/* Last page, type: the rank is the heading, the score sits on one line in the page's pale tint, and "Work on ... next" is body text.
+   Spacing is tighter throughout so more of the page fits without scrolling. */
+.stage.sum .fin .fin-lab { font-size: 28px; line-height: 36px; font-variation-settings: "opsz" 28, "wght" 620; color: #fff; }
+.fin-score { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 4px; color: var(--duo-ink, #fff); }
+.stage.sum .fin .fin-score .fin-big { font-size: 40px !important; line-height: 48px; margin: 0; letter-spacing: -.01em; font-variation-settings: "opsz" 40, "wght" 600; color: inherit; }
+.stage.sum .fin .fin-score .fin-of { font-size: 20px; line-height: 28px; margin: 0; color: color-mix(in srgb, var(--duo-ink, #fff) 92%, transparent); }
+.stage.sum .fin .fin-take { margin-top: 8px; font-size: 16px; line-height: 24px; color: color-mix(in srgb, #fff 88%, transparent); }
+.stage.sum .fin .fin-take b { color: #fff; }
+.stage.sum .fin .fin-rows { margin-top: 20px; gap: 12px; }
+.stage.sum, .pile > .stage.sum { padding-top: 8px !important; }
+.fin-ring { margin-bottom: 16px; }
+body:has(.fin-ring) #summary .stats { margin: 12px 0 20px; }
+
+/* Last page: Best and Streak in the top right corner, level with the wordmark. They fade in with the rest of the page. */
+.bar > .stats { margin: 0 0 0 auto; flex-wrap: nowrap; gap: 14px; font-size: 14px; line-height: 20px; color: color-mix(in srgb, var(--duo-ink, #fff) 90%, transparent); transition: opacity .6s ease .3s; }
+.bar > .stats b { color: #fff; }
+body.finwait .bar > .stats { opacity: 0; transition: none; }
+/* Nothing on the last page is faded at a sheet edge: a leftover fade from the last round could hide Again on wide screens. */
+body:has(.stage.sum) .rail { -webkit-mask-image: none !important; mask-image: none !important; }
+/* #summary fades without moving, so it is never a positioned box for anything inside it */
+body.finwait #summary { transform: none; }
+
+/* Last page, one row: the score on the left, and the rank with "Work on ... next" stacked on the right. */
+.fin-row1 { display: flex; align-items: center; justify-content: center; gap: 20px; width: min(100%, 340px); text-align: left; }
+.fin-row1 .fin-score { flex: none; margin: 0; padding-right: 20px; border-right: 1px solid color-mix(in srgb, var(--duo-ink, #fff) 30%, transparent); }
+.fin-row1 .fin-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stage.sum .fin .fin-row1 .fin-lab { font-size: 22px; line-height: 28px; }
+.stage.sum .fin .fin-row1 .fin-take { margin: 0; font-size: 15px; line-height: 20px; }
+.stage.sum .fin .fin-row1 .fin-score .fin-big { font-size: 40px !important; line-height: 44px; }
+.stage.sum .fin .fin-row1 .fin-score .fin-of { font-size: 16px; line-height: 20px; }
+
+/* The row lines up with the setting rows under it (same width, same left edge), and the takeaway never leaves one word on a line by itself. */
+.fin-row1 { width: min(100%, 320px); justify-content: flex-start; }
+@media (min-width: 900px) { .fin-row1 { width: min(100%, 340px); } }
+.stage.sum .fin .fin-row1 .fin-take { text-wrap: balance; }
+.stage.sum .fin .fin-row1 .fin-take b { white-space: nowrap; }
+
+/* Phone: the score column is a little narrower so the rank fits on one line beside it. */
+.fin-row1 { gap: 16px; }
+.fin-row1 .fin-score { padding-right: 16px; }
+.stage.sum .fin .fin-row1 .fin-score .fin-big { font-size: 36px !important; line-height: 40px; }
+.stage.sum .fin .fin-row1 .fin-lab { font-size: 20px; line-height: 26px; white-space: nowrap; }
+
+/* The words beside the score use the same pale tint as the score, so the row reads as one colour. */
+.stage.sum .fin .fin-row1 .fin-lab, .stage.sum .fin .fin-row1 .fin-take, .stage.sum .fin .fin-row1 .fin-take b { color: var(--duo-ink, #fff); }

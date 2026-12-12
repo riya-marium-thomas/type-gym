@@ -817,6 +817,8 @@ function deckSwap() {
   const p = st.parentElement; p.style.setProperty("--d1", DECK[S.q[0]][0]); p.style.setProperty("--d2", DECK[S.q[1]][0]);
 }
 function newRound() {
+  document.body.classList.remove("finwait");
+  { const st = $("stats"), sm = $("summary"); if (st && sm && st.parentElement !== sm) sm.insertBefore(st, sm.firstChild); } // back to its home, where it stays hidden during play
   deckSwap();
   S.run++; hidePtr();
   const plan = PLAN[S.round], roomy = $("stage").clientWidth >= 600;
@@ -1039,7 +1041,7 @@ function lock() {
   const gain = S.keys.map(k => err0[k] > 0 ? Math.max(0, 1 - err1[k] / err0[k]) : 1 - err1[k]);
   S.scores.push(score); S.total += score;
   { const w = S.keys.filter(k => per[k] < 1).sort((a, b) => per[a] - per[b])[0];
-    S.log.push({ page: paintPage.last, tpl: S.tpl, dark: S.dark, vals: Object.assign({}, S.vals), score, per: S.keys.map(k => per[k]), gain, keys: S.keys.slice(), faults: S.faults.slice(), col: S.cur != null ? DECK[S.cur][0] : "#8c96fb", worst: w ? `${CTL[w].name} ${CTL[w].fmt(S.vals[w])} → ${CTL[w].fmt(T[w])}` : "", tone: w ? tone(per[w]) : tone(1) }); }
+    S.log.push({ card: keepCard(), page: paintPage.last, tpl: S.tpl, dark: S.dark, vals: Object.assign({}, S.vals), score, per: S.keys.map(k => per[k]), gain, keys: S.keys.slice(), faults: S.faults.slice(), col: S.cur != null ? DECK[S.cur][0] : "#8c96fb", worst: w ? `${CTL[w].name} ${CTL[w].fmt(S.vals[w])} → ${CTL[w].fmt(T[w])}` : "", tone: w ? tone(per[w]) : tone(1) }); }
 
   $("play").hidden = true; $("result").hidden = false; document.querySelector(".rail").classList.remove("playing");
   const g = grade(score);
@@ -1213,22 +1215,113 @@ function next() {
   // A setting's figure is the share of its starting error the player removed, averaged over the cards where that setting was in play
   // (a setting that was not on a card, or that started right and was left alone, does not count for that card).
   const best = S.log.reduce((a, r, i) => (a < 0 || r.score >= S.log[a].score ? i : a), -1);
+  const OFF = reduce ? 0 : 1050; // the cards drop in first; the score and the rest wait this long, then fade in
   if (best >= 0 && S.log[best].page) paintPage(...S.log[best].page); // the last page takes the colour of the best-scoring card
   const cell = (r, k) => { const j = (r.keys || []).indexOf(k); return j < 0 || !((r.faults || []).includes(k) || r.per[j] < 1) ? null : (r.gain || r.per)[j]; };
   const fk = ["size", "lh", "ls", "wght", "measure"].filter(k => S.log.some(r => cell(r, k) != null));
   const means = fk.map(k => { const v = S.log.map(r => cell(r, k)).filter(x => x != null); return v.reduce((a, b) => a + b, 0) / v.length; });
   const weak = means.length ? means.indexOf(Math.min(...means)) : -1;
   const take = weak < 0 ? "" : `<p class="fin-take">${means[weak] >= .9 ? "Every setting landed." : `Work on <b>${CTL[fk[weak]].name.toLowerCase()}</b> next.`}</p>`;
-  const rows = fk.map((k, i) => { const pc = Math.round(means[i] * 100); return `<div class="fin-row" role="img" aria-label="${CTL[k].name}: ${pc}% fixed"><i class="glyph g-${GLYPH[k]}"></i><span>${CTL[k].name}</span><span class="fin-pc">${pc}%</span><em><b style="--w:${pc}%;--d:${500 + i * 120}ms"></b></em></div>`; }).join("");
-  $("specimen").innerHTML = `<div class="fin" id="fin" style="--n:${fk.length}"><div class="fin-lab" id="finLab">${rank}</div><div class="fin-big" id="finNum">${reduce ? S.total : 0}</div><div class="fin-of">/ 500</div>${take}<div class="fin-rows">${rows}</div></div>`;
+  const rows = fk.map((k, i) => { const pc = Math.round(means[i] * 100); return `<div class="fin-row" role="img" aria-label="${CTL[k].name}: ${pc}% fixed"><i class="glyph g-${GLYPH[k]}"></i><span>${CTL[k].name}</span><span class="fin-pc">${pc}%</span><em><b style="--w:${pc}%;--d:${OFF + 500 + i * 120}ms"></b></em></div>`; }).join("");
+  $("specimen").innerHTML = `<div class="fin" id="fin" style="--n:${fk.length}"><div class="fin-side"><div class="fin-ring" id="finRing" tabindex="0" role="button" aria-label="The five cards you played, on a ring. Press, or swing the front card aside, to see the next one."></div></div><div class="fin-main"><div class="fin-row1"><div class="fin-score"><div class="fin-big" id="finNum">${reduce ? S.total : 0}</div><div class="fin-of">/ 500</div></div><div class="fin-words"><div class="fin-lab" id="finLab">${rank}</div>${take}</div></div><div class="fin-rows">${rows}</div></div></div>`;
   $("stage").classList.add("sum"); $("stage").classList.remove("tiled"); $("stage").style.removeProperty("height"); // the last screen sizes itself; drop the height set for the round
-  if (!reduce) setTimeout(() => tween(S.log.length * 90 + 900, e => { const n = $("finNum"); if (n) n.textContent = Math.round(S.total * e); }), 350);
+  if (OFF) { document.body.classList.add("finwait"); setTimeout(() => document.body.classList.remove("finwait"), OFF); }
+  ring(best);
+  if (!reduce) setTimeout(() => tween(S.log.length * 90 + 900, e => { const n = $("finNum"); if (n) n.textContent = Math.round(S.total * e); }), OFF + 350);
   $("play").hidden = true; $("result").hidden = true; $("summary").hidden = false;
   // A personal record only counts once there are three earlier sessions to beat.
   const h = hist.load(), pr = h.n >= 3 && S.total > h.best, k = dayKey(new Date());
   h.days[k] = (h.days[k] || 0) + S.total; h.n++; h.best = Math.max(h.best, S.total); hist.save(h);
   if (pr) $("finLab").textContent = "New PR";
   renderProgress(h);
+  document.querySelector(".bar").appendChild($("stats")); // on the last page Best and Streak sit in the top bar, at the right, level with the wordmark
+}
+
+// A still copy of the card as the player locked it, kept so the last page can show the session's cards.
+function keepCard() {
+  const c = document.querySelector("#specimen > .m3:not(.cardghost), #specimen > .poster"); if (!c) return null;
+  const r = c.getBoundingClientRect(), g = c.cloneNode(true);
+  g.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); g.removeAttribute("id");
+  applyTo(g, S.tpl, S.vals);
+  return { g, w: r.width, h: r.height, bg: getComputedStyle(c).backgroundColor };
+}
+// Last page: the five played cards hang from a ring, like swatches on a keyring. They drop into place and swing to rest, best card in front.
+// Take the front card and swing it sideways: it follows the finger round the ring. Let go past a quarter turn or so and it carries on over the top
+// and comes down at the back of the pile; let go sooner and it swings back. A tap, Enter or the right arrow flips it too; the left arrow brings the back card round.
+function ring(start) {
+  const old = $("finRing"); if (!old) return;
+  const host = old.cloneNode(false); old.replaceWith(host); // a fresh element each time, so this can be run again without stacking up listeners
+  const cards = S.log.map(r => r.card); if (!cards.length || !cards.every(Boolean)) { host.hidden = true; return; }
+  const n = cards.length, W = innerWidth >= 900 ? 250 : Math.min(210, Math.round(innerWidth * .54)), TOP = 30, HOLE = 12; // HOLE: how far below a card's top edge the ring passes through it
+  const REST = [0, 6, -6, 11, -11, 15, -15]; // resting lean of the front card, the one behind it, and so on: they peek out to alternate sides
+  const hs = cards.map(c => Math.round(Math.min(c.h * W / c.w, W * 1.3)));
+  host.style.height = TOP + Math.max(...hs) + 16 + "px";
+  const els = cards.map((c, i) => {
+    const w = document.createElement("div"); w.className = "ring-card";
+    Object.assign(w.style, { width: W + "px", height: hs[i] + "px", marginLeft: -W / 2 + "px", top: TOP - HOLE + "px", background: c.bg, transformOrigin: `50% ${HOLE}px` });
+    Object.assign(c.g.style, { transform: `scale(${W / c.w})`, width: c.w + "px", height: c.h + "px" });
+    w.appendChild(c.g); host.appendChild(w); return w;
+  });
+  const loop = document.createElement("i"); loop.className = "ring-loop"; loop.style.top = TOP - 11 + "px"; host.appendChild(loop);
+  let order = els.map((_, i) => i); order = order.splice(Math.max(0, start), 1).concat(order); // front to back
+  let busy = false, drag = null, moved = 0;
+  const rot = a => `rotate(${a}deg)`;
+  // Put every card at its resting angle for its place in the pile. With swing, each card that moves swings there like the one you flipped:
+  // past its new angle, back a little, then still, the front ones first.
+  const settle = (skip, swing) => order.forEach((i, k) => {
+    const w = els[i];
+    if (i !== skip) {
+      const to = REST[k] || 0, from = w._a == null ? to : w._a, d = to - from;
+      w.style.zIndex = n - k; w.style.transition = "none"; w.style.transform = rot(to); w._a = to;
+      if (swing && !reduce && Math.abs(d) > .5) w.animate([{ transform: rot(from) }, { transform: rot(to + d * .25), offset: .55 }, { transform: rot(to - d * .08), offset: .82 }, { transform: rot(to) }], { duration: 720, delay: 80 + k * 45, easing: "cubic-bezier(.3, .6, .3, 1)", fill: "backwards" });
+    }
+    w.classList.toggle("on", k === 0);
+  });
+  // Send card i from angle `at` over the top in direction dir (1 clockwise, -1 anticlockwise) and down to its place in the new order.
+  // It moves to the other side of the pile at the exact moment it points straight up, where it overlaps nothing, so the swap is never seen.
+  const over = (i, at, dir) => {
+    const w = els[i], to = REST[order.indexOf(i)] || 0, up = dir * 180, end = to + dir * 360;
+    busy = true; settle(i, true); w.style.transition = "none"; w._a = to;
+    const down = () => {
+      w.style.zIndex = n - order.indexOf(i); w.style.transform = rot(to);
+      const a = w.animate([{ transform: rot(Math.abs(at) > 180 ? at : up) }, { transform: rot(end + dir * 7), offset: .68 }, { transform: rot(end - dir * 3), offset: .86 }, { transform: rot(end) }], { duration: 620, easing: "cubic-bezier(.3, .6, .3, 1)" });
+      a.onfinish = () => { w.style.transition = ""; busy = false; };
+    };
+    if (Math.abs(at) >= 180) return down();
+    w.style.transform = rot(up);
+    w.animate([{ transform: rot(at) }, { transform: rot(up) }], { duration: 120 + 260 * (180 - Math.abs(at)) / 180, easing: "cubic-bezier(.5, 0, .85, .7)" }).onfinish = down;
+  };
+  const turn = dir => { // dir 1: the front card goes to the back; dir -1: the back card comes to the front
+    if (busy || n < 2) return;
+    const i = dir > 0 ? order[0] : order[n - 1], from = REST[dir > 0 ? 0 : n - 1] || 0;
+    if (dir > 0) order.push(order.shift()); else order.unshift(order.pop());
+    if (reduce) return settle();
+    over(i, from, dir);
+  };
+  settle();
+  if (!reduce) order.forEach((i, k) => { const r = REST[k] || 0; // each card fades in a little to one side and swings down to rest with one small overshoot; the back ones first
+    els[i].animate([{ transform: rot(r - 24), opacity: 0 }, { opacity: 1, offset: .4 }, { transform: rot(r + 2), offset: .74 }, { transform: rot(r) }],
+      { duration: 1000, delay: (n - 1 - k) * 80, easing: "cubic-bezier(.22, .8, .3, 1)", fill: "backwards" }); });
+  // Dragging: the angle of the finger about the ring, measured from straight down, becomes the card's angle.
+  const ang = e => { const r = loop.getBoundingClientRect(); return Math.atan2(-(e.clientX - (r.left + r.width / 2)), e.clientY - (r.top + r.height / 2)) * 180 / Math.PI; };
+  host.addEventListener("pointerdown", e => { if (busy || reduce || n < 2) return; drag = { x: e.clientX, y: e.clientY, a: ang(e), at: REST[0] || 0, on: false, id: e.pointerId, i: order[0], flipped: false }; });
+  host.addEventListener("pointermove", e => {
+    if (!drag) return; const w = els[drag.i];
+    if (!drag.on) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) < 8 || (e.pointerType !== "mouse" && Math.abs(dx) < Math.abs(dy))) return; drag.on = true; try { host.setPointerCapture(drag.id); } catch (x) {} w.style.transition = "none"; drag.a = ang(e); }
+    const a = ang(e); let d = a - drag.a; d -= Math.round(d / 360) * 360; drag.a = a; drag.at += d; // unwrapped, so going past straight up does not jump
+    const past = Math.abs(drag.at) > 180; if (past !== drag.flipped) { drag.flipped = past; w.style.zIndex = past ? 0 : n; }
+    w.style.transform = rot(drag.at);
+  });
+  const drop = () => {
+    if (!drag) return; const d = drag; drag = null; if (!d.on) return;
+    moved = Date.now(); const w = els[d.i], home = REST[0] || 0, dir = d.at > home ? 1 : -1;
+    if (Math.abs(d.at - home) > 38) { order.push(order.shift()); return over(d.i, d.at, dir); }
+    w.style.zIndex = n; w.style.transform = rot(home); w._a = home; // not far enough: swing back and settle
+    w.animate([{ transform: rot(d.at) }, { transform: rot(home - dir * 5), offset: .6 }, { transform: rot(home + dir * 2), offset: .84 }, { transform: rot(home) }], { duration: 520, easing: "cubic-bezier(.3, .6, .3, 1)" }).onfinish = () => { w.style.transition = ""; };
+  };
+  host.addEventListener("pointerup", drop); host.addEventListener("pointercancel", drop);
+  host.addEventListener("click", () => { if (Date.now() - moved > 300) turn(1); });
+  host.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); turn(1); } else if (e.key === "ArrowLeft") { e.preventDefault(); turn(-1); } });
 }
 
 // History lives in this browser only. It may be unavailable, so everything works without it.
@@ -1277,27 +1370,22 @@ function intro() {
   const set = (k, v) => m.style.setProperty(k, v);
   let shown = -1;
   if (kind === "fix") {
-    // The intro plays a round on the logo. It starts too small, too loose and too light, and each rep fixes one of those.
-    const WAIT = 700, REP = 1150, HOLD = 900, names = ["Size", "Letter spacing", "Weight"], shapes = ["star", "arrow", "hex"];
+    // The intro plays one quiet round on the wordmark. It starts a little too small, too loose and too light, and resolves in a single slow move:
+    // size first, then spacing, then weight, each easing gently to a stop with no bounce. One colour throughout, the first card's own.
+    const WAIT = 500, RUN = 1900, HOLD = 900, shapes = ["star", "arrow", "hex"];
     reps.classList.add("shapes"); dots.forEach((d, i) => { d.className = "g-" + shapes[i]; });
-    // Background colour per rep, in the same dark tones as the game's page: two other card hues first, then the first round's own colour.
-    const hues = [DECK[(cur + 3) % DECK.length][1], DECK[(cur + 5) % DECK.length][1]], bs = document.body.style;
-    const tint = n => { const own = n >= 2 || !document.body.classList.contains("glass");
-      el.style.setProperty("--id", own ? (bs.getPropertyValue("--duo") || "#1b1b1b") : `hsl(${hues[n]} 44% 15%)`);
-      el.style.setProperty("--id2", own ? (bs.getPropertyValue("--duo2") || "#2a2a2a") : `hsl(${(hues[n] + 8) % 360} 50% 21% / .7)`); };
-    tint(0);
-    say.textContent = "Three things are off";
+    const bs = document.body.style;
+    el.style.setProperty("--id", bs.getPropertyValue("--duo") || "#1b1b1b"); el.style.setProperty("--id2", bs.getPropertyValue("--duo2") || "#2a2a2a");
+    say.textContent = "Let\u2019s do a few reps"; say.style.transition = "none"; say.style.opacity = 0; void say.offsetWidth; say.style.transition = "opacity .9s ease"; // hidden from the first frame, then fades in near the end
+    const ease = v => 1 - Math.pow(1 - v, 4);
     (function f(now) {
       if (over) return;
-      const t = now - t0 - WAIT; if (t > REP * REPS + HOLD) return end();
-      const n = Math.min(REPS - 1, Math.max(0, Math.floor(t / REP)));
-      const p = i => t < 0 ? 0 : snap(clamp((t - i * REP - 250) / 420)); // progress of fix i: waits a beat, then snaps into place
-      if (t >= 0 && n !== shown) { shown = n; tint(n); say.textContent = names[n]; }
-      if (t >= REP * REPS && shown !== 9) { shown = 9; say.textContent = "Let\u2019s do a few reps"; }
-      dots.forEach((d, i) => d.classList.toggle("on", t >= i * REP + 250));
-      const lock = t >= REP * REPS ? Math.sin(Math.PI * clamp((t - REP * REPS) / 380)) * .05 : 0;
-      m.style.transform = `scale(${(.6 + .4 * p(0)) * (1 + lock)})`;
-      set("--lt", .2 - .195 * p(1)); set("--lw", 260 + 460 * p(2)); set("--lw2", 260 + 260 * p(2)); set("--ld", 100);
+      const t = now - t0 - WAIT; if (t > RUN + HOLD) return end();
+      const p = i => t < 0 ? 0 : ease(clamp((t - i * 380) / 1100)); // the three fixes overlap, 0.38s apart
+      dots.forEach((d, i) => d.classList.toggle("on", t >= i * 380 + 450));
+      if (t >= RUN - 600 && shown !== 9) { shown = 9; say.style.opacity = 1; }
+      m.style.transform = `scale(${.72 + .28 * p(0)})`;
+      set("--lt", .12 - .115 * p(1)); set("--lw", 320 + 400 * p(2)); set("--lw2", 320 + 200 * p(2)); set("--ld", 100);
       requestAnimationFrame(f);
     })(t0);
   } else {
