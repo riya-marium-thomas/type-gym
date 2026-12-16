@@ -1006,6 +1006,14 @@ function dragAnywhere(inp) {
   inp.addEventListener("pointermove", e => { if (inp._drag) set(e); });
   ["pointerup", "pointercancel"].forEach(t => inp.addEventListener(t, () => { inp._drag = false; }));
 }
+// How each setting's exact value is typed: in the units the player sees (pixels, percent, characters), converted to and from the stored value.
+const NUM = {
+  size:    { show: v => +(+v).toFixed(1), raw: n => n, unit: "px" },
+  lh:      { show: v => +(+v).toFixed(2), raw: n => n, unit: "" },
+  ls:      { show: v => +(v * 100).toFixed(1), raw: n => n / 100, unit: "%" },
+  wght:    { show: v => Math.round(v), raw: n => n, unit: "" },
+  measure: { show: v => Math.round(v), raw: n => n, unit: "ch" }
+};
 function renderControls() {
   const box = $("controls"); box.innerHTML = ""; box.style.setProperty("--cols", S.keys.length <= 4 ? S.keys.length : 3);
   S.keys.forEach(k => {
@@ -1013,8 +1021,21 @@ function renderControls() {
     d.innerHTML = `<label for="ax-${k}"><i class="glyph g-${GLYPH[k]}" aria-hidden="true"></i>${CTL[k].name}</label>
       <input type="range" class="th-${GLYPH[k]}" id="ax-${k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${S.vals[k]}">`;
     box.appendChild(d);
-    d.querySelector("input").addEventListener("input", e => { S.vals[k] = +e.target.value; apply(S.vals); });
+    d.querySelector("input").addEventListener("input", e => { S.vals[k] = +e.target.value; apply(S.vals); if (num) num.value = NUM[k].show(S.vals[k]); });
     dragAnywhere(d.querySelector("input"));
+    // When the player is giving their own setting after a thumbs down, each slider also gets a number they can type, kept in step with the slider.
+    let num = null;
+    if (S.proposing) {
+      const N = NUM[k], r = d.querySelector("input");
+      d.querySelector("label").insertAdjacentHTML("beforeend", `<span class="ctl-num"><input type="number" inputmode="decimal" id="num-${k}" aria-label="${CTL[k].name}, exact value" step="${N.show(s.step)}" min="${N.show(s.min)}" max="${N.show(s.max)}" value="${N.show(S.vals[k])}"><i>${N.unit}</i></span>`);
+      num = d.querySelector(".ctl-num input");
+      num.addEventListener("click", e => e.preventDefault()); // typing in it must not count as a click on the label
+      num.addEventListener("change", () => {
+        let v = N.raw(+num.value); if (!isFinite(v)) v = S.vals[k];
+        v = Math.min(s.max, Math.max(s.min, Math.round((v - s.min) / s.step) * s.step + s.min)); v = +v.toFixed(4);
+        S.vals[k] = v; r.value = v; num.value = N.show(v); apply(S.vals);
+      });
+    }
   });
 }
 
@@ -1044,6 +1065,7 @@ function lock() {
     S.log.push({ card: keepCard(), page: paintPage.last, tpl: S.tpl, dark: S.dark, vals: Object.assign({}, S.vals), score, per: S.keys.map(k => per[k]), gain, keys: S.keys.slice(), faults: S.faults.slice(), col: S.cur != null ? DECK[S.cur][0] : "#8c96fb", worst: w ? `${CTL[w].name} ${CTL[w].fmt(S.vals[w])} → ${CTL[w].fmt(T[w])}` : "", tone: w ? tone(per[w]) : tone(1) }); }
 
   $("play").hidden = true; $("result").hidden = false; document.querySelector(".rail").classList.remove("playing");
+  { const fb = $("fb"); if (fb) { fb.classList.remove("done"); $("fbAsk").textContent = "Agree with the designer's version?"; } }
   const g = grade(score);
   $("verdict").dataset.s = g.s; $("verdict").querySelector("b").textContent = g.t;
 
@@ -1323,6 +1345,50 @@ function ring(start) {
   host.addEventListener("click", () => { if (Date.now() - moved > 300) turn(1); });
   host.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); turn(1); } else if (e.key === "ArrowLeft") { e.preventDefault(); turn(-1); } });
 }
+
+// Feedback. After each round: thumbs up or down on the designer's setting. Either vote is recorded the moment it is pressed.
+// Thumbs down also reopens the sliders, starting from the designer's setting, so the player can drag them to where they think it belongs;
+// "Send my setting" records that as a second answer, and "Skip" leaves just the vote. Nothing personal is sent: the card,
+// the settings and a random id for this session. Answers go to FEEDBACK_URL (a Google Apps Script that adds rows to a Sheet) and
+// a copy stays in this browser. With no URL set, they are only kept in this browser.
+const FEEDBACK_URL = ""; // paste the Apps Script web app URL here
+const FB_SID = Math.random().toString(36).slice(2, 10);
+function feedback(agree, proposed, quiet) {
+  const r = S.log[S.log.length - 1]; if (!r) return;
+  const pick = o => Object.fromEntries(S.keys.map(k => [k, o[k]]));
+  const d = { v: 1, step: proposed ? "setting" : "vote", t: new Date().toISOString(), sid: FB_SID, round: S.round + 1, card: S.tpl.id, kind: S.tpl.kind, agree, score: r.score,
+    device: innerWidth < 900 ? "phone" : "desktop", keys: S.keys.slice(), faults: S.faults.slice(), start: pick(S.start), target: pick(S.tpl.target), locked: pick(r.vals), proposed: proposed ? pick(proposed) : null };
+  try { const a = JSON.parse(localStorage.getItem("typegym-feedback") || "[]"); a.push(d); localStorage.setItem("typegym-feedback", JSON.stringify(a.slice(-200))); } catch (e) {}
+  if (FEEDBACK_URL) fetch(FEEDBACK_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) }).catch(() => {});
+  if (quiet) return;
+  const fb = $("fb"); fb.classList.add("done"); $("fbAsk").textContent = agree ? "Thanks, noted." : proposed ? "Thanks. Your setting is sent." : "Thanks, noted.";
+}
+const FB = {};
+function propose() { // "No": the sliders come back, set to the designer's values, for the player to show their own setting
+  S.run++; hidePtr(); marks(null); annotate(false);
+  FB.vals = Object.assign({}, S.vals); FB.brief = [$("roundLabel").textContent, $("briefTitle").textContent, $("roundHint").textContent];
+  S.vals = Object.assign({}, S.vals, S.tpl.target);
+  $("roundLabel").textContent = "Your setting"; $("briefTitle").textContent = "How would you set it?"; $("roundHint").textContent = "Drag the sliders to where you think they belong. Your thumbs down already counts; this is optional and anonymous.";
+  S.proposing = true; renderControls(); apply(S.vals);
+  $("lock").hidden = true; $("fbSendRow").hidden = false; $("seg").hidden = true;
+  $("result").hidden = true; $("play").hidden = false; document.querySelector(".rail").classList.add("playing");
+  $("fbSend").focus({ preventScroll: true });
+}
+function endPropose(send) {
+  if (!FB.vals) return;
+  const mine = Object.assign({}, S.vals); S.proposing = false;
+  S.vals = FB.vals; FB.vals = null;
+  [$("roundLabel").textContent, $("briefTitle").textContent, $("roundHint").textContent] = FB.brief;
+  $("lock").hidden = false; $("fbSendRow").hidden = true;
+  $("play").hidden = true; $("result").hidden = false; document.querySelector(".rail").classList.remove("playing");
+  $("seg").hidden = false; show("des");
+  if (send) feedback(false, mine); else { $("fb").classList.add("done"); $("fbAsk").textContent = "Thanks, noted."; }
+}
+if (!FEEDBACK_URL) $("fb").remove(); // until answers have somewhere to go, the public site does not ask for them
+else $("fbYes").addEventListener("click", () => feedback(true));
+if (FEEDBACK_URL) $("fbNo").addEventListener("click", () => { feedback(false, null, true); propose(); }); // the vote counts even if they never send a setting
+$("fbSend").addEventListener("click", () => endPropose(true));
+$("fbCancel").addEventListener("click", () => endPropose(false));
 
 // History lives in this browser only. It may be unavailable, so everything works without it.
 let memHist = { days: {}, best: 0, n: 0 };

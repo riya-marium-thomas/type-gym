@@ -1332,14 +1332,14 @@ body.glass.duo:not(:has(.stage.sum)) .seg.busy #segRe { color: #fff; background:
   body:has(.stage.sum) #summary { width: min(100%, 400px); margin-left: auto; margin-right: auto; }
 }
 
-/* Playing on a wide screen: the controls sit in their own frosted box on the left and the card on the right, side by side.
+/* Playing on a wide screen: the card on the left and the controls in their own frosted box on the right, side by side.
    The full-width sheet behind the controls is not used here, and the controls are not faded at a sheet edge, because the box is their surface.
    Phones and narrow windows keep the single column. */
 @media (min-width: 900px) {
   body.glass:not(:has(.stage.sum)) .wrap { max-width: 1040px; }
-  body.glass:not(:has(.stage.sum)) main { display: grid; grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); column-gap: 64px; align-items: center; }
-  body.glass:not(:has(.stage.sum)) .pile { grid-column: 2; grid-row: 1; position: static; top: auto !important; }
-  body.glass:not(:has(.stage.sum)) .rail { grid-column: 1; grid-row: 1; -webkit-mask-image: none !important; mask-image: none !important; padding: 32px 28px 28px !important; border-radius: 28px !important; background: color-mix(in srgb, var(--duo-ink, #fff) 7%, rgba(0,0,0,.28)) !important; -webkit-backdrop-filter: blur(34px) saturate(1.4) !important; backdrop-filter: blur(34px) saturate(1.4) !important; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rim, #fff) 50%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--rim, #fff) 14%, transparent), 0 24px 60px -30px rgba(0,0,0,.6) !important; }
+  body.glass:not(:has(.stage.sum)) main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); column-gap: 64px; align-items: center; }
+  body.glass:not(:has(.stage.sum)) .pile { grid-column: 1; grid-row: 1; position: static; top: auto !important; }
+  body.glass:not(:has(.stage.sum)) .rail { grid-column: 2; grid-row: 1; -webkit-mask-image: none !important; mask-image: none !important; padding: 32px 28px 28px !important; border-radius: 28px !important; background: color-mix(in srgb, var(--duo-ink, #fff) 7%, rgba(0,0,0,.28)) !important; -webkit-backdrop-filter: blur(34px) saturate(1.4) !important; backdrop-filter: blur(34px) saturate(1.4) !important; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rim, #fff) 50%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--rim, #fff) 14%, transparent), 0 24px 60px -30px rgba(0,0,0,.6) !important; }
   /* in the box, one slider per row, so each is long enough to drag comfortably */
   body.glass:not(:has(.stage.sum)) #controls { grid-template-columns: 1fr !important; }
   /* the pair sits in the middle of the window's height, not at its top */
@@ -1419,3 +1419,90 @@ body.finwait #summary { transform: none; }
 
 /* The words beside the score use the same pale tint as the score, so the row reads as one colour. */
 .stage.sum .fin .fin-row1 .fin-lab, .stage.sum .fin .fin-row1 .fin-take, .stage.sum .fin .fin-row1 .fin-take b { color: var(--duo-ink, #fff); }
+
+/* One scoring style, used after every round and on the last page: the score on its own line, the verdict under it as the heading,
+   then one line of explanation. All left-aligned with the rows below. */
+body.glass #result .scorebox { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; margin: 0 0 12px; padding: 0; }
+body.glass #result .score { font-size: 56px; line-height: 60px; color: var(--duo-ink, #fff); }
+body.glass #result .score::after { font-size: 20px; color: color-mix(in srgb, var(--duo-ink, #fff) 92%, transparent); }
+body.glass #result .verdict { text-align: left; padding: 0; flex: none; }
+body.glass #result .verdict b { font-size: 20px; line-height: 28px; }
+body.glass #result .verdict span { margin-top: 2px; font-size: 15px; line-height: 20px; text-wrap: pretty; }
+
+.fin-row1 { flex-direction: column; align-items: flex-start; gap: 4px; }
+.fin-row1 .fin-score { padding: 0; border: 0; }
+.stage.sum .fin .fin-row1 .fin-score .fin-big { font-size: 56px !important; line-height: 60px; }
+.stage.sum .fin .fin-row1 .fin-score .fin-of { font-size: 20px; line-height: 28px; }
+.stage.sum .fin .fin-row1 .fin-lab { font-size: 20px; line-height: 28px; white-space: normal; }
+.stage.sum .fin .fin-row1 .fin-take { font-size: 15px; line-height: 20px; text-wrap: pretty; }
+.fin-row1 .fin-words { gap: 2px; }
+
+/* Phone: less empty space under the card and above the controls. */
+@media (max-width: 899px) {
+  body.glass:not(:has(.stage.sum)) .stage { padding-bottom: 14px !important; }
+  body.glass:not(:has(.stage.sum)) #specimen { padding-bottom: 10px !important; }
+  body.glass:not(:has(.stage.sum)) main > .rail, body.glass:not(:has(.stage.sum)) .wrap .rail { padding-top: 18px !important; margin-top: 4px !important; }
+}
+
+/* Feedback after each round: a quiet question with two small buttons, above Next. */
+.fb { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 4px 0 0; font-size: 14px; line-height: 20px; color: color-mix(in srgb, var(--duo-ink, #fff) 92%, transparent); }
+.fb-btns { display: flex; gap: 8px; }
+.fb-b { min-width: 56px; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 0; font: inherit; color: #fff; background: color-mix(in srgb, var(--duo-ink, #fff) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--duo-ink, #fff) 22%, transparent); cursor: pointer; position: relative; }
+.fb-b::after { content: ""; position: absolute; inset: -6px -2px; } /* 48px to the finger */
+.fb-b:hover { background: color-mix(in srgb, var(--duo-ink, #fff) 22%, transparent); }
+.fb-b:focus-visible { outline: 2px solid var(--duo-ink, #fff); outline-offset: 2px; }
+.fb.done .fb-btns { display: none; }
+.fb-send { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.fb-send[hidden] { display: none; }
+.fb-send .btn.ghost { background: transparent; color: var(--duo-ink, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--duo-ink, #fff) 35%, transparent); padding: 0 20px; }
+
+html body .fb-send #fbCancel { background: transparent !important; color: var(--duo-ink, #fff) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--duo-ink, #fff) 35%, transparent) !important; padding: 0 20px; }
+
+/* Feedback: just two icon buttons, thumbs up and thumbs down, left-aligned above Next. After a vote they give way to a short thanks. */
+.fb { justify-content: flex-start; gap: 12px; }
+.fb-b { display: inline-grid; place-items: center; width: 44px; height: 44px; min-width: 0; padding: 0; border-radius: 50%; color: var(--duo-ink, #fff); }
+.fb-b::after { inset: -2px; }
+#fbAsk:empty { display: none; }
+
+/* Your-setting mode: an exact number beside each slider's name, typed or nudged, kept in step with the slider. */
+.ctl label { display: flex; align-items: center; gap: 6px; }
+.ctl-num { margin-left: auto; display: inline-flex; align-items: baseline; gap: 2px; font-variant-numeric: tabular-nums; }
+.ctl-num input { width: 4.6em; min-height: 32px; padding: 0 8px; border: 0; border-radius: 8px; font: inherit; font-size: 14px; text-align: right; color: #fff; background: color-mix(in srgb, var(--duo-ink, #fff) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--duo-ink, #fff) 22%, transparent); -moz-appearance: textfield; }
+.ctl-num input::-webkit-inner-spin-button, .ctl-num input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ctl-num input:focus-visible { outline: 2px solid var(--duo-ink, #fff); outline-offset: 1px; }
+.ctl-num i { font-style: normal; font-size: 13px; color: color-mix(in srgb, var(--duo-ink, #fff) 90%, transparent); }
+/* While giving a setting, one slider per row so the numbers have room. */
+.rail.playing:has(.ctl-num) #controls { grid-template-columns: 1fr !important; }
+
+/* Feedback: smaller, centred. */
+.fb { justify-content: center; min-height: 40px; gap: 8px; }
+.fb-btns { gap: 12px; }
+.fb-b { width: 36px; height: 36px; }
+.fb-b svg { width: 16px; height: 16px; }
+.fb-b::after { inset: -6px; } /* still 48px to the finger */
+#fbAsk { font-size: 13px; }
+
+/* Every number box has the same width and a unit slot of the same width, empty or not, so the boxes line up down the column. */
+.ctl-num i { display: inline-block; width: 1.6em; text-align: left; padding-left: 3px; }
+
+/* Thumbs: plain icons, no circles. A soft round highlight appears only on hover or focus. */
+.fb-b { width: 40px; height: 40px; background: transparent !important; box-shadow: none !important; color: color-mix(in srgb, var(--duo-ink, #fff) 85%, transparent); transition: background .15s, color .15s; }
+.fb-b:hover, .fb-b:focus-visible { background: color-mix(in srgb, var(--duo-ink, #fff) 14%, transparent) !important; color: #fff; }
+.fb-b:active { transform: scale(.92); }
+.fb-b svg { width: 20px; height: 20px; }
+.fb-btns { gap: 4px; }
+.fb-b::after { inset: -4px; }
+
+/* Feedback row: the question on the left, the two thumbs on the right, spaced like the setting rows above it. */
+.fb { justify-content: space-between; margin-top: -8px; min-height: 40px; }
+#fbAsk { font-size: 15px; line-height: 22px; color: var(--duo-ink, #fff); }
+.fb.done { justify-content: flex-start; }
+.fb-btns { margin-right: -8px; } /* the icons' own padding sits outside the column edge, so the glyphs line up with the right edge of the rows */
+
+/* The "How would you set it?" buttons are icons, like Lock, Next and Why: a wide filled Send with a paper plane, and a square Skip with a cross. */
+.fb-send { grid-template-columns: 1fr 56px; }
+#fbSend, #fbCancel { font-size: 0; display: flex; align-items: center; justify-content: center; padding: 0 !important; }
+#fbSend::after, #fbCancel::after { content: ""; width: 22px; height: 22px; background: currentColor; }
+#fbSend::after { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 3 10 14'/%3E%3Cpath d='M21 3l-7 18-4-7-7-4 18-7z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 3 10 14'/%3E%3Cpath d='M21 3l-7 18-4-7-7-4 18-7z'/%3E%3C/svg%3E") center / contain no-repeat; }
+#fbCancel::after { width: 18px; height: 18px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat; }
+html body .fb-send #fbCancel { width: 56px; border-radius: 16px; }
